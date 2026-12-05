@@ -1,0 +1,241 @@
+(() => {
+  "use strict";
+
+  const defaults = window.StreamWallDefaults || {};
+  let stored = {};
+  try {
+    stored = JSON.parse(localStorage.getItem("streamwall.config") || "{}") || {};
+  } catch (_) {
+    stored = {};
+  }
+  const injected = window.StreamWallConfig || {};
+  const config = Object.assign({}, defaults, stored, injected);
+
+  const hostname = location.hostname || "localhost";
+  const origin = location.origin;
+
+  const feeds = [
+    {
+      id: "twitch-landscape",
+      platform: "twitch",
+      overrideKey: "twitchLandscapeOverride",
+      pageURL: `https://www.twitch.tv/${config.twitchChannel}`,
+      embedURL: twitchURL(config.twitchChannel, false, config.twitchLandscapeOverride)
+    },
+    {
+      id: "twitch-portrait",
+      platform: "twitch",
+      overrideKey: "twitchPortraitOverride",
+      pageURL: `https://www.twitch.tv/${config.twitchChannel}`,
+      embedURL: twitchURL(config.twitchChannel, true, config.twitchPortraitOverride)
+    },
+    {
+      id: "youtube-landscape",
+      platform: "youtube",
+      overrideKey: "youtubeLandscapeOverride",
+      pageURL: "https://www.youtube.com/@Swift-Maestro/streams",
+      embedURL: youtubeURL(config.youtubeChannelID, config.youtubeLandscapeOverride)
+    },
+    {
+      id: "youtube-portrait",
+      platform: "youtube",
+      overrideKey: "youtubePortraitOverride",
+      pageURL: "https://www.youtube.com/@Swift-Maestro/streams",
+      embedURL: youtubeURL(config.youtubeChannelID, config.youtubePortraitOverride)
+    }
+  ];
+
+  function twitchURL(channel, portrait, override) {
+    if (override) return override;
+    const params = new URLSearchParams({
+      channel: channel,
+      parent: hostname,
+      autoplay: "true",
+      muted: String(!!config.muted)
+    });
+    if (portrait && config.verticalHint) params.set("vertical", "true");
+    return `https://player.twitch.tv/?${params.toString()}`;
+  }
+
+  function youtubeURL(channelID, override) {
+    if (override) return override;
+    const params = new URLSearchParams({
+      channel: channelID,
+      autoplay: "1",
+      mute: config.muted ? "1" : "0",
+      playsinline: "1",
+      enablejsapi: "1",
+      origin: origin,
+      rel: "0",
+      modestbranding: "1"
+    });
+    return `https://www.youtube.com/embed/live_stream?${params.toString()}`;
+  }
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.async = true;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
+
+  function setStatus(feedID, text, state) {
+    const pane = document.getElementById(`pane-${feedID}`);
+    if (!pane) return;
+    const pill = pane.querySelector("[data-role='status']");
+    if (!pill) return;
+    pill.textContent = text;
+    pill.classList.remove("live", "offline");
+    if (state) pill.classList.add(state);
+    pill.insertAdjacentHTML("afterbegin", "<i></i>");
+  }
+
+  function mountIframe(feed) {
+    const mount = document.getElementById(`player-${feed.id}`);
+    if (!mount || mount.querySelector("iframe")) return;
+    const iframe = document.createElement("iframe");
+    iframe.id = `iframe-${feed.id}`;
+    iframe.src = feed.embedURL;
+    iframe.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = "origin";
+    mount.appendChild(iframe);
+  }
+
+  // Twitch's rating gate requires a signed-in, first-party session. The app
+  // overlays native WebViews on these two mounts; here we only report geometry.
+  // The app overlays native AVPlayer views on these mounts, fed by direct HLS
+  // URLs. No platform player UI, no login, no channel chrome.
+  function setupTwitch() {
+    feeds.filter((feed) => feed.platform === "twitch").forEach((feed) => {
+      const mount = document.getElementById(`player-${feed.id}`);
+      if (mount) mount.textContent = "";
+      setStatus(feed.id, feed.id === "twitch-portrait" ? "MOBILE ONLY" : "PLAYER", null);
+    });
+
+    reportPaneRects();
+    if (window.ResizeObserver) {
+      new ResizeObserver(() => reportPaneRects()).observe(document.body);
+    }
+    window.addEventListener("resize", reportPaneRects);
+    window.addEventListener("load", reportPaneRects);
+  }
+
+  function reportPaneRects() {
+    if (!window.webkit?.messageHandlers?.streamwall) return;
+    const rects = {};
+    feeds.filter((feed) => feed.platform === "twitch").forEach((feed) => {
+      const element = document.getElementById(`player-${feed.id}`);
+      if (!element) return;
+      const rect = element.getBoundingClientRect();
+      rects[feed.id] = { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+    });
+    window.webkit.messageHandlers.streamwall.postMessage({ type: "paneRects", rects: rects });
+  }
+
+  function setupYouTube() {
+    const youtubeFeeds = feeds.filter((feed) => feed.platform === "youtube");
+    youtubeFeeds.forEach(mountIframe);
+
+    window.onYouTubeIframeAPIReady = () => {
+      youtubeFeeds.forEach(attachYouTube);
+    };
+
+    loadScript("https://www.youtube.com/iframe_api").catch(() => {});
+  }
+
+  function attachYouTube(feed) {
+    try {
+      new YT.Player(`iframe-${feed.id}`, {
+        events: {
+          onStateChange: (event) => {
+            if (event.data === 1 || event.data === 3) setStatus(feed.id, "LIVE", "live");
+            else if (event.data === 0) setStatus(feed.id, "ENDED", "offline");
+          },
+          onError: (event) => {
+            if (event.data === 2) setStatus(feed.id, "LOADING", null);
+            else setStatus(feed.id, "OFFLINE", "offline");
+          }
+        }
+      });
+    } catch (_) {
+      // The iframe still renders without IFrame API status reporting.
+    }
+  }
+
+  function startClock() {
+    const clock = document.getElementById("clock");
+    if (!clock) return;
+    const tick = () => {
+      const now = new Date();
+      const hours = now.getHours();
+      const hh = String(hours).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      clock.textContent = `${hh}:${mm}:${ss} ${hours < 12 ? "AM" : "PM"}`;
+    };
+    tick();
+    window.setInterval(tick, 1000);
+  }
+
+  function wireActions() {
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+      const feed = feeds.find((item) => item.id === button.dataset.feed);
+      switch (button.dataset.action) {
+        case "popout":
+          if (feed) window.open(feed.pageURL, "_blank", "noopener");
+          break;
+        case "reload":
+          location.reload();
+          break;
+        case "twitch-login":
+          if (window.webkit?.messageHandlers?.streamwall) {
+            window.webkit.messageHandlers.streamwall.postMessage({ type: "twitchLogin" });
+          } else {
+            window.open("https://www.twitch.tv/login", "_blank", "noopener");
+          }
+          break;
+        case "reload-feed":
+          if (!feed) break;
+          {
+            const mount = document.getElementById(`player-${feed.id}`);
+            if (mount) {
+              mount.textContent = "";
+              if (feed.platform === "youtube") {
+                mountIframe(feed);
+                if (window.YT && window.YT.Player) attachYouTube(feed);
+              }
+              if (feed.platform === "twitch" && window.webkit?.messageHandlers?.streamwall) {
+                window.webkit.messageHandlers.streamwall.postMessage({ type: "reloadFeed", feed: feed.id });
+                setStatus(feed.id, "RELOADING", null);
+              } else if (feed.platform === "twitch") {
+                setStatus(feed.id, feed.id === "twitch-portrait" ? "MOBILE ONLY" : "PLAYER", null);
+              } else {
+                setStatus(feed.id, "RELOADING", null);
+              }
+            }
+          }
+          break;
+        case "twitch-dashboard":
+          window.open("https://dashboard.twitch.tv/", "_blank", "noopener");
+          break;
+        case "youtube-studio":
+          window.open("https://studio.youtube.com/", "_blank", "noopener");
+          break;
+        default:
+          break;
+      }
+    });
+  }
+
+  startClock();
+  wireActions();
+  setupTwitch();
+  setupYouTube();
+})();

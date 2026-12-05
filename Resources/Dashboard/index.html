@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StreamWall — 4-Feed Monitor</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="mark">◈</span> STREAMWALL <span class="sub">/ LIVE MONITOR</span></div>
+    <div class="meta"><span id="clock">--:--:-- --</span><span class="dot">·</span><span>2 × 2 · BENQ240 PORTRAIT</span></div>
+  </header>
+
+  <main class="grid">
+    <section class="pane landscape" id="pane-twitch-landscape">
+      <div class="pane-head">
+        <span class="platform twitch">TWITCH</span>
+        <span class="orientation">LANDSCAPE 16:9</span>
+        <span class="status" data-role="status"><i></i> STARTING</span>
+      </div>
+      <div class="stage"><div class="frame"><div class="player" id="player-twitch-landscape" data-role="player" data-feed="twitch-landscape"></div></div></div>
+      <button class="popout" type="button" data-action="popout" data-feed="twitch-landscape" title="Open full stream in browser">↗</button>
+      <button class="refresh" type="button" data-action="reload-feed" data-feed="twitch-landscape" title="Refresh this feed">⟳</button>
+    </section>
+
+    <section class="pane portrait" id="pane-twitch-portrait">
+      <div class="pane-head">
+        <span class="platform twitch">TWITCH</span>
+        <span class="orientation">VERTICAL 9:16</span>
+        <span class="status" data-role="status"><i></i> STARTING</span>
+      </div>
+      <div class="stage"><div class="frame"><div class="player" id="player-twitch-portrait" data-role="player" data-feed="twitch-portrait"></div></div></div>
+      <button class="popout" type="button" data-action="popout" data-feed="twitch-portrait" title="Open full stream in browser">↗</button>
+      <button class="refresh" type="button" data-action="reload-feed" data-feed="twitch-portrait" title="Refresh this feed">⟳</button>
+    </section>
+
+    <section class="pane landscape" id="pane-youtube-landscape">
+      <div class="pane-head">
+        <span class="platform youtube">YOUTUBE</span>
+        <span class="orientation">LANDSCAPE 16:9</span>
+        <span class="status" data-role="status"><i></i> STARTING</span>
+      </div>
+      <div class="stage"><div class="frame"><div class="player" id="player-youtube-landscape" data-role="player" data-feed="youtube-landscape"></div></div></div>
+      <button class="popout" type="button" data-action="popout" data-feed="youtube-landscape" title="Open full stream in browser">↗</button>
+      <button class="refresh" type="button" data-action="reload-feed" data-feed="youtube-landscape" title="Refresh this feed">⟳</button>
+    </section>
+
+    <section class="pane portrait" id="pane-youtube-portrait">
+      <div class="pane-head">
+        <span class="platform youtube">YOUTUBE</span>
+        <span class="orientation">VERTICAL 9:16</span>
+        <span class="status" data-role="status"><i></i> STARTING</span>
+      </div>
+      <div class="stage"><div class="frame"><div class="player" id="player-youtube-portrait" data-role="player" data-feed="youtube-portrait"></div></div></div>
+      <button class="popout" type="button" data-action="popout" data-feed="youtube-portrait" title="Open full stream in browser">↗</button>
+      <button class="refresh" type="button" data-action="reload-feed" data-feed="youtube-portrait" title="Refresh this feed">⟳</button>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <span class="hint">Hover a pane and use ↗ to open that feed in your browser</span>
+    <div class="actions">
+      <button type="button" data-action="reload">↻ Reload all</button>
+      <button type="button" data-action="twitch-login">Twitch sign-in</button>
+      <button type="button" data-action="twitch-dashboard">Twitch dashboard</button>
+      <button type="button" data-action="youtube-studio">YouTube Studio</button>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+# StreamWall
+
+A four-pane live monitor for the BenQ240 portrait side monitor:
+
+| | Left column (16:9) | Right column (9:16) |
+|---|---|---|
+| **Top row** | Twitch landscape | Twitch vertical |
+| **Bottom row** | YouTube landscape | YouTube vertical |
+
+The app is a small SwiftUI shell around a shared HTML dashboard (`Resources/Dashboard`). The dashboard uses the official Twitch and YouTube player embeds, so no stream keys or API tokens are stored in the app.
+
+## Build
+
+```bash
+cd /path/to/StreamWall
+xcodegen generate
+open StreamWall.xcodeproj
+```
+
+Xcode 27+ / Swift 6 language mode, macOS 14+ deployment target. Hardened Runtime is on; the only entitlement is `com.apple.security.network.client` (outbound access to Twitch/YouTube plus the loopback dashboard server).
+
+## Run
+
+1. Build and run the `StreamWall` scheme.
+2. On launch the window moves to the portrait display (1200 × 1920) and enters Full Screen. Turn this off in **StreamWall → Settings… → Behaviour** if you prefer to place it yourself.
+3. Hover a pane and click **⟳** to refresh only that feed, or **↗** to open that channel in your normal browser.
+4. Use **Twitch sign-in** in the footer to open a pop-out sign-in window. Login links inside the Twitch panes open the same pop-out. Closing it reloads both Twitch panes with the new session.
+
+The footer also has **Reload all**, **Twitch dashboard** and **YouTube Studio** shortcuts.
+
+### Vertical feeds
+
+- **Twitch Dual Format** is one broadcast and one stream key. There is no separate vertical HLS URL or `vertical=true` parameter — Twitch's mobile player selects the 9:16 rendition for phone viewers. The portrait Twitch pane is therefore labelled **MOBILE ONLY** and cannot show a distinct desktop URL.
+- **YouTube vertical** is a second broadcast (the output whose stream key ends `3t22`, on the Vertical canvas). Get its video ID from **YouTube Studio → Live/Content**, then set **Settings → Feed URLs → YouTube · vertical** to `https://www.youtube.com/embed/<VIDEO_ID>`. The landscape pane can keep the automatic channel embed.
+
+### Stream diagnosis
+
+If a Twitch pane shows an error or blank video while YouTube is live, check what Twitch is actually serving: `yt-dlp -F https://www.twitch.tv/woodseeart`. If it lists only `audio_only`, the OBS/Aitum Twitch output is missing video. When all panes show **OFFLINE**, no platform is receiving a live stream right now.
+
+## Feeds and the Aitum dual-format setup
+
+Both Twitch panes use `woodseeart`, and both YouTube panes use channel ID `UCFji-npjTficSNg6BeqAM-g` (`@Swift-Maestro`). Twitch Dual Format serves the correct horizontal/vertical rendition for the viewing device; the portrait pane also passes a harmless `vertical=true` hint.
+
+If a vertical feed does not resolve to the right stream (for example, if Aitum publishes a separate YouTube live ID), paste the exact player URL into the matching **Feed URL** field in Settings. Each pane can be overridden independently; blank means automatic channel detection.
+
+## Standalone dashboard (no app build)
+
+The HTML core works on its own in Chrome:
+
+```bash
+./Scripts/serve-dashboard.sh
+```
+
+This serves `Resources/Dashboard` on `http://127.0.0.1:8765` and opens Chrome. Use Chrome's Full Screen on the BenQ240. Edit `Resources/Dashboard/config.js` to change defaults.
+
+## Project layout
+
+- `Sources/FeedSettings.swift` — persisted configuration
+- `Sources/LocalDashboardServer.swift` — loopback-only HTTP server (Twitch embeds need a real `parent` origin)
+- `Sources/DashboardWebView.swift` — dashboard WKWebView bridge and native messaging
+- `Sources/TwitchChannelPane.swift` — first-party Twitch channel WebViews overlaid on the two Twitch mounts
+- `Sources/DashboardView.swift` — dashboard host and portrait-display placement
+- `Sources/SettingsView.swift` — settings scene
+- `Resources/Dashboard/` — shared HTML/CSS/JS dashboard
+- `Tests/StreamWallTests/` — Swift Testing unit tests
+
+## Licence
+
+PolyForm Noncommercial 1.0.0 — see `LICENSE`.
