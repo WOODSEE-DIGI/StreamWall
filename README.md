@@ -1,11 +1,11 @@
 # StreamWall
 
-A four-pane live monitor for the BenQ240 portrait side monitor:
+A three-pane live monitor for the BenQ240 portrait side monitor:
 
-| | Left column (16:9) | Right column (9:16) |
+| | Left column | Right column |
 |---|---|---|
-| **Top row** | Twitch landscape | Twitch vertical |
-| **Bottom row** | YouTube landscape | YouTube vertical |
+| **Top** | Twitch landscape (16:9) | YouTube vertical (9:16) |
+| **Bottom** | YouTube landscape (16:9) | *same pane, full height* |
 
 The app is a small SwiftUI shell around a shared HTML dashboard (`Resources/Dashboard`). The dashboard uses the official Twitch and YouTube player embeds, so no stream keys or API tokens are stored in the app.
 
@@ -30,7 +30,7 @@ The footer also has **Reload all**, **Twitch dashboard** and **YouTube Studio** 
 
 ### Vertical feeds
 
-- **Twitch Dual Format** is one broadcast and one stream key. There is no separate vertical HLS URL or `vertical=true` parameter — Twitch's mobile player selects the 9:16 rendition for phone viewers. The portrait Twitch pane is therefore labelled **MOBILE ONLY** and cannot show a distinct desktop URL.
+- **Twitch Dual Format** is one broadcast and one stream key. When Twitch receives the landscape feed it also pushes the 9:16 rendition for mobile viewers, so there is no separate vertical URL to monitor — the layout has a single Twitch landscape pane only.
 - **YouTube vertical** is a second broadcast (the output whose stream key ends `3t22`, on the Vertical canvas). Get its video ID from **YouTube Studio → Live/Content**, then set **Settings → Feed URLs → YouTube · vertical** to `https://www.youtube.com/embed/<VIDEO_ID>`. The landscape pane can keep the automatic channel embed.
 
 ### Stream diagnosis
@@ -39,7 +39,7 @@ If a Twitch pane shows an error or blank video while YouTube is live, check what
 
 ## Feeds and the Aitum dual-format setup
 
-Both Twitch panes use `woodseeart`, and both YouTube panes use channel ID `UCFji-npjTficSNg6BeqAM-g` (`@Swift-Maestro`). Twitch Dual Format serves the correct horizontal/vertical rendition for the viewing device; the portrait pane also passes a harmless `vertical=true` hint.
+The Twitch pane uses `woodseeart`, and both YouTube panes use channel ID `UCFji-npjTficSNg6BeqAM-g` (`@Swift-Maestro`). Twitch Dual Format serves the correct horizontal/vertical rendition for the viewing device from the same broadcast; only YouTube uses a separate vertical broadcast.
 
 If a vertical feed does not resolve to the right stream (for example, if Aitum publishes a separate YouTube live ID), paste the exact player URL into the matching **Feed URL** field in Settings. Each pane can be overridden independently; blank means automatic channel detection.
 
@@ -58,7 +58,7 @@ This serves `Resources/Dashboard` on `http://127.0.0.1:8765` and opens Chrome. U
 - `Sources/FeedSettings.swift` — persisted configuration
 - `Sources/LocalDashboardServer.swift` — loopback-only HTTP server (Twitch embeds need a real `parent` origin)
 - `Sources/DashboardWebView.swift` — dashboard WKWebView bridge and native messaging
-- `Sources/TwitchChannelPane.swift` — first-party Twitch channel WebViews overlaid on the two Twitch mounts
+- `Sources/TwitchPane.swift` — first-party Twitch WebView overlaid on the landscape Twitch mount
 - `Sources/DashboardView.swift` — dashboard host and portrait-display placement
 - `Sources/SettingsView.swift` — settings scene
 - `Resources/Dashboard/` — shared HTML/CSS/JS dashboard

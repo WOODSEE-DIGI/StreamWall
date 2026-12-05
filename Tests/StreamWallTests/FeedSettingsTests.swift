@@ -14,10 +14,10 @@ struct FeedSettingsTests {
 
     @Test("Overrides are looked up per pane") func overrides() {
         var settings = FeedSettings()
-        settings.twitchPortraitOverride = "https://player.twitch.tv/?channel=woodseeart&parent=localhost"
-        #expect(settings.override(for: .twitchPortrait) == settings.twitchPortraitOverride)
-        #expect(settings.override(for: .twitchLandscape).isEmpty)
-        #expect(FeedID.allCases.count == 4)
+        settings.twitchLandscapeOverride = "https://player.twitch.tv/?channel=woodseeart&parent=localhost"
+        #expect(settings.override(for: .twitchLandscape) == settings.twitchLandscapeOverride)
+        #expect(settings.override(for: .youtubeLandscape).isEmpty)
+        #expect(FeedID.allCases.count == 3)
     }
 
     @Test("Settings survive a Codable round trip") func codableRoundTrip() throws {

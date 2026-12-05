@@ -20,14 +20,7 @@
       platform: "twitch",
       overrideKey: "twitchLandscapeOverride",
       pageURL: `https://www.twitch.tv/${config.twitchChannel}`,
-      embedURL: twitchURL(config.twitchChannel, false, config.twitchLandscapeOverride)
-    },
-    {
-      id: "twitch-portrait",
-      platform: "twitch",
-      overrideKey: "twitchPortraitOverride",
-      pageURL: `https://www.twitch.tv/${config.twitchChannel}`,
-      embedURL: twitchURL(config.twitchChannel, true, config.twitchPortraitOverride)
+      embedURL: twitchURL(config.twitchChannel, config.twitchLandscapeOverride)
     },
     {
       id: "youtube-landscape",
@@ -45,7 +38,7 @@
     }
   ];
 
-  function twitchURL(channel, portrait, override) {
+  function twitchURL(channel, override) {
     if (override) return override;
     const params = new URLSearchParams({
       channel: channel,
@@ -53,7 +46,6 @@
       autoplay: "true",
       muted: String(!!config.muted)
     });
-    if (portrait && config.verticalHint) params.set("vertical", "true");
     return `https://player.twitch.tv/?${params.toString()}`;
   }
 
@@ -107,14 +99,12 @@
   }
 
   // Twitch's rating gate requires a signed-in, first-party session. The app
-  // overlays native WebViews on these two mounts; here we only report geometry.
-  // The app overlays native AVPlayer views on these mounts, fed by direct HLS
-  // URLs. No platform player UI, no login, no channel chrome.
+  // overlays a native WebView on this mount; here we only report geometry.
   function setupTwitch() {
     feeds.filter((feed) => feed.platform === "twitch").forEach((feed) => {
       const mount = document.getElementById(`player-${feed.id}`);
       if (mount) mount.textContent = "";
-      setStatus(feed.id, feed.id === "twitch-portrait" ? "MOBILE ONLY" : "PLAYER", null);
+      setStatus(feed.id, "PLAYER", null);
     });
 
     reportPaneRects();
@@ -215,7 +205,7 @@
                 window.webkit.messageHandlers.streamwall.postMessage({ type: "reloadFeed", feed: feed.id });
                 setStatus(feed.id, "RELOADING", null);
               } else if (feed.platform === "twitch") {
-                setStatus(feed.id, feed.id === "twitch-portrait" ? "MOBILE ONLY" : "PLAYER", null);
+                setStatus(feed.id, "PLAYER", null);
               } else {
                 setStatus(feed.id, "RELOADING", null);
               }

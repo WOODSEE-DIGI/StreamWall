@@ -18,24 +18,22 @@ struct SettingsView: View {
                         .textFieldStyle(.roundedBorder)
                         .frame(minWidth: 240)
                 }
-                Text("Both Twitch panes use the same channel. Twitch Dual Format serves the horizontal or vertical rendition automatically.")
+                Text("Twitch Dual Format uses one broadcast: the 9:16 rendition is chosen for mobile viewers, so the landscape monitor is the only Twitch pane needed.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
             Section("Feed URLs (optional)") {
                 feedOverride(title: "Twitch · landscape", text: $store.settings.twitchLandscapeOverride)
-                feedOverride(title: "Twitch · vertical", text: $store.settings.twitchPortraitOverride)
                 feedOverride(title: "YouTube · landscape", text: $store.settings.youtubeLandscapeOverride)
                 feedOverride(title: "YouTube · vertical", text: $store.settings.youtubePortraitOverride)
-                Text("YouTube vertical needs its own live broadcast's video ID: paste https://www.youtube.com/embed/<VIDEO_ID> here (the broadcast whose key ends 3t22). Twitch Dual Format has no separate vertical URL — its 9:16 rendition is only chosen by Twitch's mobile player.")
+                Text("YouTube vertical needs its own live broadcast's video ID: paste https://www.youtube.com/embed/<VIDEO_ID> here (the broadcast whose key ends 3t22). Twitch has no separate vertical URL, so there is no Twitch vertical pane.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
             Section("Behaviour") {
                 Toggle("Start feeds muted", isOn: $store.settings.muted)
-                Toggle("Hint Twitch player to prefer vertical in the portrait pane", isOn: $store.settings.verticalHint)
                 Toggle("Move to the portrait display and enter Full Screen on launch", isOn: $store.settings.autoPlaceOnPortraitDisplay)
             }
 

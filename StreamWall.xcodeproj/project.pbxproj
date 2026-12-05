@@ -9,7 +9,6 @@
 /* Begin PBXBuildFile section */
 		22B47DEA564371549F94A76F /* TwitchPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE104A45CE07FF5B48F3D15 /* TwitchPane.swift */; };
 		515B9BBCF61D27DF01959EEC /* LocalDashboardServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62411F410886C666DFCCB956 /* LocalDashboardServer.swift */; };
-		8B866FD81DE3EDD33856A117 /* MobileTwitchPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72151C0B79A576B0B510DE1A /* MobileTwitchPane.swift */; };
 		8D4A279CB2CF198268588BE7 /* PaneRect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C747FC6FEEAD5019BE31232 /* PaneRect.swift */; };
 		8E53BCBBF05CA3197AC0F9A1 /* DashboardWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16B0215983A9FEBEA26D5626 /* DashboardWebView.swift */; };
 		A04E0A2B14F56EC1F956ACB6 /* FeedSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D114BCA5DAE90BF1FC51AC8D /* FeedSettings.swift */; };
@@ -40,7 +39,6 @@
 		5106E02CA98D62A48D0DA13F /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		62411F410886C666DFCCB956 /* LocalDashboardServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalDashboardServer.swift; sourceTree = "<group>"; };
 		680612C762ECF505850DB52D /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
-		72151C0B79A576B0B510DE1A /* MobileTwitchPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileTwitchPane.swift; sourceTree = "<group>"; };
 		9DE104A45CE07FF5B48F3D15 /* TwitchPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwitchPane.swift; sourceTree = "<group>"; };
 		B9E6A43A6063F20D603145E9 /* StreamWall.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StreamWall.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D114BCA5DAE90BF1FC51AC8D /* FeedSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedSettings.swift; sourceTree = "<group>"; };
@@ -101,7 +99,6 @@
 				16B0215983A9FEBEA26D5626 /* DashboardWebView.swift */,
 				D114BCA5DAE90BF1FC51AC8D /* FeedSettings.swift */,
 				62411F410886C666DFCCB956 /* LocalDashboardServer.swift */,
-				72151C0B79A576B0B510DE1A /* MobileTwitchPane.swift */,
 				1C747FC6FEEAD5019BE31232 /* PaneRect.swift */,
 				680612C762ECF505850DB52D /* SettingsStore.swift */,
 				5106E02CA98D62A48D0DA13F /* SettingsView.swift */,
@@ -210,7 +207,6 @@
 				8E53BCBBF05CA3197AC0F9A1 /* DashboardWebView.swift in Sources */,
 				A04E0A2B14F56EC1F956ACB6 /* FeedSettings.swift in Sources */,
 				515B9BBCF61D27DF01959EEC /* LocalDashboardServer.swift in Sources */,
-				8B866FD81DE3EDD33856A117 /* MobileTwitchPane.swift in Sources */,
 				8D4A279CB2CF198268588BE7 /* PaneRect.swift in Sources */,
 				EEA6309B171B296F7BF881C4 /* SettingsStore.swift in Sources */,
 				AA4A74DF85565EEE232FD260 /* SettingsView.swift in Sources */,

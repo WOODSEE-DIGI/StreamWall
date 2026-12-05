@@ -27,32 +27,14 @@ struct DashboardView: View {
                 )
                 .id(configurationScript)
                 .overlay(alignment: .topLeading) {
-                    ForEach(["twitch-landscape", "twitch-portrait"], id: \.self) { feedID in
-                        if let rect = paneRects[feedID] {
-                            Group {
-                                if feedID == "twitch-portrait" {
-                                    MobileTwitchPane(
-                                        url: twitchPaneURL(
-                                            override: store.settings.twitchPortraitOverride,
-                                            mobile: true
-                                        ),
-                                        reloadToken: twitchReload[feedID] ?? 0
-                                    )
-                                } else {
-                                    TwitchPane(
-                                        url: twitchPaneURL(
-                                            override: store.settings.twitchLandscapeOverride,
-                                            mobile: false
-                                        ),
-                                        reloadToken: twitchReload[feedID] ?? 0,
-                                        mobile: false
-                                    )
-                                }
-                            }
-                            .frame(width: rect.width, height: rect.height)
-                            .clipped()
-                            .offset(x: rect.x, y: rect.y)
-                        }
+                    if let rect = paneRects["twitch-landscape"] {
+                        TwitchPane(
+                            url: twitchPaneURL(override: store.settings.twitchLandscapeOverride),
+                            reloadToken: twitchReload["twitch-landscape"] ?? 0
+                        )
+                        .frame(width: rect.width, height: rect.height)
+                        .clipped()
+                        .offset(x: rect.x, y: rect.y)
                     }
                 }
             } else if let errorMessage {
@@ -70,7 +52,6 @@ struct DashboardView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .streamwallTwitchAuthFinished)) { _ in
             twitchReload["twitch-landscape", default: 0] += 1
-            twitchReload["twitch-portrait", default: 0] += 1
         }
     }
 
@@ -107,13 +88,10 @@ struct DashboardView: View {
         }
     }
 
-    private func twitchPaneURL(override: String, mobile: Bool) -> URL {
+    private func twitchPaneURL(override: String) -> URL {
         let trimmed = override.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty, let url = URL(string: trimmed), url.scheme != nil {
             return url
-        }
-        if mobile {
-            return URL(string: "https://m.twitch.tv/\(store.settings.twitchChannel)")!
         }
         var components = URLComponents(string: "https://player.twitch.tv/")!
         components.queryItems = [

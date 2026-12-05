@@ -1,9 +1,9 @@
 import Foundation
 
-/// The four monitor panes, in the same arrangement as the Freeform mock-up.
+/// The three monitor panes, in the arrangement shown in the mock-up:
+/// Twitch landscape over YouTube landscape on the left, YouTube vertical on the right.
 enum FeedID: String, CaseIterable, Sendable {
     case twitchLandscape
-    case twitchPortrait
     case youtubeLandscape
     case youtubePortrait
 }
@@ -14,18 +14,15 @@ struct FeedSettings: Codable, Sendable, Equatable {
     var youtubeChannelID: String = "UCFji-npjTficSNg6BeqAM-g"
 
     var twitchLandscapeOverride: String = ""
-    var twitchPortraitOverride: String = ""
     var youtubeLandscapeOverride: String = ""
     var youtubePortraitOverride: String = ""
 
     var muted: Bool = true
-    var verticalHint: Bool = true
     var autoPlaceOnPortraitDisplay: Bool = true
 
     func override(for feed: FeedID) -> String {
         switch feed {
         case .twitchLandscape: return twitchLandscapeOverride
-        case .twitchPortrait: return twitchPortraitOverride
         case .youtubeLandscape: return youtubeLandscapeOverride
         case .youtubePortrait: return youtubePortraitOverride
         }
