@@ -53,6 +53,14 @@ struct DashboardView: View {
         .background(Color(red: 0.04, green: 0.05, blue: 0.07))
         .background(WindowAccessor(window: $hostingWindow))
         .task { await start() }
+        .task {
+            // YouTube assigns a new video ID to every broadcast. Keep the
+            // panes pointed at the current live videos without user input.
+            while !Task.isCancelled {
+                await refreshYouTubeLiveIDs()
+                guard (try? await Task.sleep(for: .seconds(180))) != nil else { break }
+            }
+        }
         .onChange(of: hostingWindow) { _, window in
             if let window { placeOnPortraitDisplayIfNeeded(window) }
         }
@@ -77,6 +85,23 @@ struct DashboardView: View {
             }
         }
         .padding(32)
+    }
+
+    @MainActor
+    private func refreshYouTubeLiveIDs() async {
+        do {
+            let ids = try await YouTubeLiveResolver.resolve(channelID: store.settings.youtubeChannelID)
+            var updated = store.settings
+            updated.youtubeLandscapeOverride = "https://www.youtube.com/embed/\(ids.landscape)"
+            if let vertical = ids.vertical {
+                updated.youtubePortraitOverride = "https://www.youtube.com/embed/\(vertical)"
+            }
+            if updated != store.settings {
+                store.settings = updated
+            }
+        } catch {
+            // Keep the last known URLs if YouTube can't be reached.
+        }
     }
 
     @MainActor

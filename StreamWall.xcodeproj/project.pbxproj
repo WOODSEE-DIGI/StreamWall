@@ -18,6 +18,7 @@
 		AA4A74DF85565EEE232FD260 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5106E02CA98D62A48D0DA13F /* SettingsView.swift */; };
 		C21F82A4AA0B9280FA169DDF /* TwitchAuthPopout.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA22F1FB2ED519AF523BDD46 /* TwitchAuthPopout.swift */; };
 		CC786E370636F16BAF372ACF /* Dashboard in Resources */ = {isa = PBXBuildFile; fileRef = 0EA76B103493AD68821A6A8C /* Dashboard */; };
+		CF8B186C39351DB4DEB3AEBA /* YouTubeLiveResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FC111CE6225F26357787AE0 /* YouTubeLiveResolver.swift */; };
 		DE3958549CD7AA74A71403AF /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA13828FDEB33A1B2ED08540 /* DashboardView.swift */; };
 		EEA6309B171B296F7BF881C4 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 680612C762ECF505850DB52D /* SettingsStore.swift */; };
 /* End PBXBuildFile section */
@@ -36,6 +37,7 @@
 		0EA76B103493AD68821A6A8C /* Dashboard */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Dashboard; path = Resources/Dashboard; sourceTree = SOURCE_ROOT; };
 		16B0215983A9FEBEA26D5626 /* DashboardWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardWebView.swift; sourceTree = "<group>"; };
 		1C747FC6FEEAD5019BE31232 /* PaneRect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaneRect.swift; sourceTree = "<group>"; };
+		3FC111CE6225F26357787AE0 /* YouTubeLiveResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeLiveResolver.swift; sourceTree = "<group>"; };
 		4BBFA496EE9B27013A428A8B /* StreamWallApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamWallApp.swift; sourceTree = "<group>"; };
 		5106E02CA98D62A48D0DA13F /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		62411F410886C666DFCCB956 /* LocalDashboardServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalDashboardServer.swift; sourceTree = "<group>"; };
@@ -108,6 +110,7 @@
 				4BBFA496EE9B27013A428A8B /* StreamWallApp.swift */,
 				EA22F1FB2ED519AF523BDD46 /* TwitchAuthPopout.swift */,
 				9DE104A45CE07FF5B48F3D15 /* TwitchPane.swift */,
+				3FC111CE6225F26357787AE0 /* YouTubeLiveResolver.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -217,6 +220,7 @@
 				A9117A29FE96F12FF3863D67 /* StreamWallApp.swift in Sources */,
 				C21F82A4AA0B9280FA169DDF /* TwitchAuthPopout.swift in Sources */,
 				22B47DEA564371549F94A76F /* TwitchPane.swift in Sources */,
+				CF8B186C39351DB4DEB3AEBA /* YouTubeLiveResolver.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
