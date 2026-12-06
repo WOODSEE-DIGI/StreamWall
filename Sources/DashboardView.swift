@@ -28,13 +28,19 @@ struct DashboardView: View {
                 .id(configurationScript)
                 .overlay(alignment: .topLeading) {
                     if let rect = paneRects["twitch-landscape"] {
+                        // Keep a hairline inside the dashboard frame so the
+                        // native WebView never covers its border.
+                        let inset: CGFloat = 8
                         TwitchPane(
                             url: twitchPaneURL(override: store.settings.twitchLandscapeOverride),
                             reloadToken: twitchReload["twitch-landscape"] ?? 0
                         )
-                        .frame(width: rect.width, height: rect.height)
+                        .frame(
+                            width: max(0, rect.width - inset * 2),
+                            height: max(0, rect.height - inset * 2)
+                        )
                         .clipped()
-                        .offset(x: rect.x, y: rect.y)
+                        .offset(x: rect.x + inset, y: rect.y + inset)
                     }
                 }
             } else if let errorMessage {

@@ -11,6 +11,10 @@
   const injected = window.StreamWallConfig || {};
   const config = Object.assign({}, defaults, stored, injected);
 
+  // "system" follows macOS appearance via prefers-color-scheme; the other
+  // values are forced by [data-theme] rules in dashboard.css.
+  document.documentElement.dataset.theme = config.theme || "system";
+
   const hostname = location.hostname || "localhost";
   const origin = location.origin;
 
@@ -131,7 +135,10 @@
     if (!window.webkit?.messageHandlers?.streamwall) return;
     const rects = {};
     feeds.filter((feed) => feed.platform === "twitch").forEach((feed) => {
-      const element = document.getElementById(`player-${feed.id}`);
+      // Report the StreamWall frame, not the inner player mount, so the native
+      // WebView is sized to the visible frame the user sees.
+      const pane = document.getElementById(`pane-${feed.id}`);
+      const element = pane?.querySelector(".frame") || document.getElementById(`player-${feed.id}`);
       if (!element) return;
       const rect = element.getBoundingClientRect();
       rects[feed.id] = { x: rect.x, y: rect.y, width: rect.width, height: rect.height };

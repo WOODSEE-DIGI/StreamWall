@@ -28,6 +28,8 @@ Xcode 27+ / Swift 6 language mode, macOS 14+ deployment target. Hardened Runtime
 
 The footer also has **Reload all**, **Twitch dashboard** and **YouTube Studio** shortcuts.
 
+Use **Settings… → Behaviour → Appearance** to choose **System**, **Light** or **Dark** dashboard chrome. Light mode makes the StreamWall frame clearly separate from the video content, which is useful when taking screenshots.
+
 ### Vertical feeds
 
 - **Twitch Dual Format** is one broadcast and one stream key. When Twitch receives the landscape feed it also pushes the 9:16 rendition for mobile viewers, so there is no separate vertical URL to monitor — the layout has a single Twitch landscape pane only.

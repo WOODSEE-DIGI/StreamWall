@@ -8,5 +8,6 @@ window.StreamWallDefaults = Object.freeze({
   // pane has its own public video ID.
   youtubeLandscapeOverride: "https://www.youtube.com/embed/Zzp0RwvOWDg",
   youtubePortraitOverride: "https://www.youtube.com/embed/kgclJtT-Kj8",
-  muted: true
+  muted: true,
+  theme: "system"
 });

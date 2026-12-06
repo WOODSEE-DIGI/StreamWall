@@ -33,6 +33,11 @@ struct SettingsView: View {
             }
 
             Section("Behaviour") {
+                Picker("Appearance", selection: $store.settings.theme) {
+                    Text("System").tag(DashboardTheme.system)
+                    Text("Light").tag(DashboardTheme.light)
+                    Text("Dark").tag(DashboardTheme.dark)
+                }
                 Toggle("Start feeds muted", isOn: $store.settings.muted)
                 Toggle("Move to the portrait display and enter Full Screen on launch", isOn: $store.settings.autoPlaceOnPortraitDisplay)
             }

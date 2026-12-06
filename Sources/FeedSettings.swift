@@ -11,6 +11,12 @@ enum FeedID: String, CaseIterable, Sendable {
     case youtubePortrait
 }
 
+enum DashboardTheme: String, Codable, Sendable {
+    case system
+    case light
+    case dark
+}
+
 /// Persistable configuration shared by the native settings UI and the dashboard.
 struct FeedSettings: Codable, Sendable, Equatable {
     var twitchChannel: String = "woodseeart"
@@ -21,6 +27,7 @@ struct FeedSettings: Codable, Sendable, Equatable {
     var youtubePortraitOverride: String = defaultYouTubeVerticalEmbedURL
 
     var muted: Bool = true
+    var theme: DashboardTheme = .system
     var autoPlaceOnPortraitDisplay: Bool = true
 
     func override(for feed: FeedID) -> String {
@@ -29,6 +36,20 @@ struct FeedSettings: Codable, Sendable, Equatable {
         case .youtubeLandscape: return youtubeLandscapeOverride
         case .youtubePortrait: return youtubePortraitOverride
         }
+    }
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        twitchChannel = try container.decodeIfPresent(String.self, forKey: .twitchChannel) ?? "woodseeart"
+        youtubeChannelID = try container.decodeIfPresent(String.self, forKey: .youtubeChannelID) ?? "UCFji-npjTficSNg6BeqAM-g"
+        twitchLandscapeOverride = try container.decodeIfPresent(String.self, forKey: .twitchLandscapeOverride) ?? ""
+        youtubeLandscapeOverride = try container.decodeIfPresent(String.self, forKey: .youtubeLandscapeOverride) ?? defaultYouTubeLandscapeEmbedURL
+        youtubePortraitOverride = try container.decodeIfPresent(String.self, forKey: .youtubePortraitOverride) ?? defaultYouTubeVerticalEmbedURL
+        muted = try container.decodeIfPresent(Bool.self, forKey: .muted) ?? true
+        theme = try container.decodeIfPresent(DashboardTheme.self, forKey: .theme) ?? .system
+        autoPlaceOnPortraitDisplay = try container.decodeIfPresent(Bool.self, forKey: .autoPlaceOnPortraitDisplay) ?? true
     }
 }
 

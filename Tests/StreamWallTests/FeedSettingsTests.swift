@@ -10,6 +10,7 @@ struct FeedSettingsTests {
         #expect(settings.youtubeChannelID == "UCFji-npjTficSNg6BeqAM-g")
         #expect(settings.muted)
         #expect(settings.autoPlaceOnPortraitDisplay)
+        #expect(settings.theme == .system)
         #expect(settings.youtubeLandscapeOverride == "https://www.youtube.com/embed/Zzp0RwvOWDg")
         #expect(settings.youtubePortraitOverride == "https://www.youtube.com/embed/kgclJtT-Kj8")
     }
@@ -22,6 +23,12 @@ struct FeedSettingsTests {
         #expect(settings.override(for: .youtubeLandscape) == settings.youtubeLandscapeOverride)
         #expect(settings.override(for: .youtubePortrait) == "https://www.youtube.com/embed/custom")
         #expect(FeedID.allCases.count == 3)
+    }
+
+    @Test("Older settings without a theme decode to system") func themeMigration() throws {
+        let json = #"{"twitchChannel":"woodseeart"}"#
+        let settings = try JSONDecoder().decode(FeedSettings.self, from: Data(json.utf8))
+        #expect(settings.theme == .system)
     }
 
     @Test("Settings survive a Codable round trip") func codableRoundTrip() throws {

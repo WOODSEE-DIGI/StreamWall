@@ -2,6 +2,7 @@
   --bg: #0a0d12;
   --panel: #10151d;
   --frame: #16202c;
+  --player-bg: #05070a;
   --accent: #f5a623;
   --text: #e8eef5;
   --muted: #7e8b9a;
@@ -9,8 +10,55 @@
   --offline: #e2554d;
   --twitch: #a970ff;
   --youtube: #ff5c5c;
+  --pane-border: rgba(245, 166, 35, 0.28);
+  --rule: rgba(245, 166, 35, 0.16);
+  --frame-border: rgba(255, 255, 255, 0.06);
+  --control-border: rgba(255, 255, 255, 0.14);
+  --control-bg: rgba(10, 13, 18, 0.82);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] {
+    --bg: #eef1f5;
+    --panel: #ffffff;
+    --frame: #dfe5ec;
+    --player-bg: #ffffff;
+    --accent: #b96a00;
+    --text: #16202c;
+    --muted: #5c6875;
+    --live: #138a4b;
+    --offline: #c02c25;
+    --twitch: #7b3fbf;
+    --youtube: #c62828;
+    --pane-border: rgba(185, 106, 0, 0.32);
+    --rule: rgba(185, 106, 0, 0.22);
+    --frame-border: rgba(22, 32, 44, 0.18);
+    --control-border: rgba(22, 32, 44, 0.25);
+    --control-bg: rgba(255, 255, 255, 0.92);
+    color-scheme: light;
+  }
+}
+
+:root[data-theme="light"] {
+  --bg: #eef1f5;
+  --panel: #ffffff;
+  --frame: #dfe5ec;
+  --player-bg: #ffffff;
+  --accent: #b96a00;
+  --text: #16202c;
+  --muted: #5c6875;
+  --live: #138a4b;
+  --offline: #c02c25;
+  --twitch: #7b3fbf;
+  --youtube: #c62828;
+  --pane-border: rgba(185, 106, 0, 0.32);
+  --rule: rgba(185, 106, 0, 0.22);
+  --frame-border: rgba(22, 32, 44, 0.18);
+  --control-border: rgba(22, 32, 44, 0.25);
+  --control-bg: rgba(255, 255, 255, 0.92);
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -38,7 +86,7 @@ body {
   justify-content: space-between;
   gap: 12px;
   padding: 0 2px 8px;
-  border-bottom: 1px solid rgba(245, 166, 35, 0.25);
+  border-bottom: 1px solid var(--rule);
 }
 
 .brand {
@@ -83,7 +131,7 @@ body {
   display: flex;
   flex-direction: column;
   background: var(--panel);
-  border: 1px solid rgba(245, 166, 35, 0.28);
+  border: 1px solid var(--pane-border);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -95,7 +143,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  border-bottom: 1px solid rgba(245, 166, 35, 0.16);
+  border-bottom: 1px solid var(--rule);
 }
 
 .platform {
@@ -151,7 +199,7 @@ body {
   align-items: center;
   justify-content: center;
   background: var(--frame);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--frame-border);
   border-radius: 4px;
   max-width: 100%;
   max-height: 100%;
@@ -160,7 +208,7 @@ body {
 .player {
   position: relative;
   overflow: hidden;
-  background: #05070a;
+  background: var(--player-bg);
 }
 
 .landscape .frame { width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: 100%; }
@@ -185,8 +233,8 @@ body {
   height: 26px;
   padding: 0;
   border-radius: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(10, 13, 18, 0.82);
+  border: 1px solid var(--control-border);
+  background: var(--control-bg);
   color: var(--text);
   font-size: 14px;
   line-height: 1;
@@ -208,7 +256,7 @@ body {
   justify-content: space-between;
   gap: 12px;
   padding: 7px 2px 0;
-  border-top: 1px solid rgba(245, 166, 35, 0.16);
+  border-top: 1px solid var(--rule);
   color: var(--muted);
   font-size: 10px;
   letter-spacing: 0.04em;
@@ -219,7 +267,7 @@ body {
 .statusbar button {
   padding: 4px 9px;
   border-radius: 5px;
-  border: 1px solid rgba(245, 166, 35, 0.3);
+  border: 1px solid var(--pane-border);
   background: transparent;
   color: var(--text);
   font: inherit;
