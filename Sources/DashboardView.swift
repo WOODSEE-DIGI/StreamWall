@@ -58,7 +58,7 @@ struct DashboardView: View {
             // panes pointed at the current live videos without user input.
             while !Task.isCancelled {
                 await refreshYouTubeLiveIDs()
-                guard (try? await Task.sleep(for: .seconds(180))) != nil else { break }
+                guard (try? await Task.sleep(for: .seconds(60))) != nil else { break }
             }
         }
         .onChange(of: hostingWindow) { _, window in
