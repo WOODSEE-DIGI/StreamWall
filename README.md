@@ -31,7 +31,7 @@ The footer also has **Reload all**, **Twitch dashboard** and **YouTube Studio** 
 ### Vertical feeds
 
 - **Twitch Dual Format** is one broadcast and one stream key. When Twitch receives the landscape feed it also pushes the 9:16 rendition for mobile viewers, so there is no separate vertical URL to monitor — the layout has a single Twitch landscape pane only.
-- **YouTube** also uses **one broadcast** with two encoder keys: the main RTMP key and a separate **vertical stream key** (the two encoder slots in YouTube Studio → Live). There is no second video ID. Both StreamWall YouTube panes therefore play the same public video (`https://www.youtube.com/embed/Zzp0RwvOWDg` by default); YouTube serves the vertical rendition to mobile viewers. Never put either stream key in StreamWall. If Studio shows **No data** while OBS reports two live connections, the keys in OBS and Studio have diverged — refresh the keys in Studio and update the encoder.
+- **YouTube dual format** uses a main key plus a separate **vertical stream key**, and publishes **two public video IDs**: the 16:9 main video and a companion 9:16 vertical video. Get either embed URL by right-clicking the live window in Chrome → **Copy embed code**. StreamWall defaults to `https://www.youtube.com/embed/Zzp0RwvOWDg` for landscape and `https://www.youtube.com/embed/kgclJtT-Kj8` for vertical. Never put stream keys in StreamWall. If Studio shows **No data** while OBS reports two live connections, the keys in OBS and Studio have diverged — refresh the keys in Studio and update the encoder.
 
 ### Stream diagnosis
 
@@ -39,7 +39,7 @@ If a Twitch pane shows an error or blank video while YouTube is live, check what
 
 ## Feeds and the Aitum dual-format setup
 
-The Twitch pane uses `woodseeart`, and both YouTube panes use channel ID `UCFji-npjTficSNg6BeqAM-g` (`@Swift-Maestro`). Twitch Dual Format serves the correct horizontal/vertical rendition from one broadcast; YouTube works the same way, with a main and a vertical ingest key feeding one video ID, so both YouTube panes use the same public embed URL.
+The Twitch pane uses `woodseeart`; the YouTube panes use the channel's two public live videos (`@Swift-Maestro`, channel ID `UCFji-npjTficSNg6BeqAM-g`). Twitch Dual Format serves one broadcast in both orientations, while YouTube publishes separate 16:9 and 9:16 videos for its main and vertical ingest keys, so each YouTube pane has its own embed URL.
 
 If a pane does not resolve to the right stream, paste the exact player URL into the matching **Feed URL** field in Settings. Each pane can be overridden independently; blank falls back to automatic channel detection.
 

@@ -27,7 +27,7 @@ struct SettingsView: View {
                 feedOverride(title: "Twitch · landscape", text: $store.settings.twitchLandscapeOverride)
                 feedOverride(title: "YouTube · landscape", text: $store.settings.youtubeLandscapeOverride)
                 feedOverride(title: "YouTube · vertical", text: $store.settings.youtubePortraitOverride)
-                Text("YouTube uses one broadcast with two encoder stream keys (main + vertical). Both panes play the same public video; YouTube selects the vertical rendition for mobile viewers. Change these only if you switch broadcasts — stream keys belong in OBS, not here.")
+                Text("YouTube publishes a separate 9:16 video for the vertical stream key. To find its URL, right-click the live vertical window in Chrome and choose Copy embed code. Only public embed URLs go here — stream keys stay in OBS.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

@@ -1,6 +1,7 @@
 import Foundation
 
-let defaultYouTubeEmbedURL = "https://www.youtube.com/embed/Zzp0RwvOWDg"
+let defaultYouTubeLandscapeEmbedURL = "https://www.youtube.com/embed/Zzp0RwvOWDg"
+let defaultYouTubeVerticalEmbedURL = "https://www.youtube.com/embed/kgclJtT-Kj8"
 
 /// The three monitor panes, in the arrangement shown in the mock-up:
 /// Twitch landscape over YouTube landscape on the left, YouTube vertical on the right.
@@ -16,8 +17,8 @@ struct FeedSettings: Codable, Sendable, Equatable {
     var youtubeChannelID: String = "UCFji-npjTficSNg6BeqAM-g"
 
     var twitchLandscapeOverride: String = ""
-    var youtubeLandscapeOverride: String = defaultYouTubeEmbedURL
-    var youtubePortraitOverride: String = defaultYouTubeEmbedURL
+    var youtubeLandscapeOverride: String = defaultYouTubeLandscapeEmbedURL
+    var youtubePortraitOverride: String = defaultYouTubeVerticalEmbedURL
 
     var muted: Bool = true
     var autoPlaceOnPortraitDisplay: Bool = true
