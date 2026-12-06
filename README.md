@@ -62,6 +62,7 @@ This serves `Resources/Dashboard` on `http://127.0.0.1:8765` and opens Chrome. U
 - `Sources/DashboardView.swift` — dashboard host and portrait-display placement
 - `Sources/SettingsView.swift` — settings scene
 - `Resources/Dashboard/` — shared HTML/CSS/JS dashboard
+- `Resources/AppIcon.svg` — editable icon source; `AppIcon.iconset/` and `AppIcon.icns` are the generated app icon assets
 - `Tests/StreamWallTests/` — Swift Testing unit tests
 
 ## Licence

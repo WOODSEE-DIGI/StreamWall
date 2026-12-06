@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <!-- StreamWall app icon: two landscape panes plus one vertical pane,
+       with a concentric diamond mark cut out of the vertical pane.
+       Regenerate the .iconset/.icns with the matching Swift drawing script. -->
+  <rect width="1000" height="1000" fill="#0A0D12"/>
+
+  <rect x="120" y="190" width="430" height="250" rx="28" fill="#F5A623"/>
+  <rect x="120" y="510" width="430" height="250" rx="28" fill="#F5A623" fill-opacity="0.62"/>
+  <rect x="600" y="190" width="280" height="570" rx="28" fill="#F5A623"/>
+
+  <path d="M 740 375 L 840 475 L 740 575 L 640 475 Z" fill="#0A0D12"/>
+  <path d="M 740 431 L 784 475 L 740 519 L 696 475 Z" fill="#F5A623"/>
+</svg>

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		1BEEFC6960AD490FBCDC199B /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 8B59DFC3C9BAF15173A8E814 /* AppIcon.icns */; };
 		22B47DEA564371549F94A76F /* TwitchPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE104A45CE07FF5B48F3D15 /* TwitchPane.swift */; };
 		515B9BBCF61D27DF01959EEC /* LocalDashboardServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62411F410886C666DFCCB956 /* LocalDashboardServer.swift */; };
 		8D4A279CB2CF198268588BE7 /* PaneRect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C747FC6FEEAD5019BE31232 /* PaneRect.swift */; };
@@ -39,6 +40,7 @@
 		5106E02CA98D62A48D0DA13F /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		62411F410886C666DFCCB956 /* LocalDashboardServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalDashboardServer.swift; sourceTree = "<group>"; };
 		680612C762ECF505850DB52D /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
+		8B59DFC3C9BAF15173A8E814 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
 		9DE104A45CE07FF5B48F3D15 /* TwitchPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwitchPane.swift; sourceTree = "<group>"; };
 		B9E6A43A6063F20D603145E9 /* StreamWall.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StreamWall.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D114BCA5DAE90BF1FC51AC8D /* FeedSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedSettings.swift; sourceTree = "<group>"; };
@@ -52,6 +54,7 @@
 		07F5859C90F5DCB0D21F5791 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				8B59DFC3C9BAF15173A8E814 /* AppIcon.icns */,
 				0EA76B103493AD68821A6A8C /* Dashboard */,
 			);
 			path = Resources;
@@ -192,6 +195,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1BEEFC6960AD490FBCDC199B /* AppIcon.icns in Resources */,
 				CC786E370636F16BAF372ACF /* Dashboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
