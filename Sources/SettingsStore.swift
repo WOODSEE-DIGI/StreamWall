@@ -20,7 +20,8 @@ final class SettingsStore {
             if migrated.youtubeLandscapeOverride.isEmpty {
                 migrated.youtubeLandscapeOverride = defaultYouTubeLandscapeEmbedURL
             }
-            if migrated.youtubePortraitOverride.isEmpty {
+            if migrated.youtubePortraitOverride.isEmpty ||
+                migrated.youtubePortraitOverride == previousYouTubeVerticalEmbedURL {
                 migrated.youtubePortraitOverride = defaultYouTubeVerticalEmbedURL
             }
             self.settings = migrated

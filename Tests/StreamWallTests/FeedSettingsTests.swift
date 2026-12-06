@@ -12,7 +12,7 @@ struct FeedSettingsTests {
         #expect(settings.autoPlaceOnPortraitDisplay)
         #expect(settings.theme == .system)
         #expect(settings.youtubeLandscapeOverride == "https://www.youtube.com/embed/Zzp0RwvOWDg")
-        #expect(settings.youtubePortraitOverride == "https://www.youtube.com/embed/kgclJtT-Kj8")
+        #expect(settings.youtubePortraitOverride == "https://www.youtube.com/embed/a0W-InKxGys")
     }
 
     @Test("Overrides are looked up per pane") func overrides() {

@@ -33,7 +33,7 @@ Use **Settings… → Behaviour → Appearance** to choose **System**, **Light**
 ### Vertical feeds
 
 - **Twitch Dual Format** is one broadcast and one stream key. When Twitch receives the landscape feed it also pushes the 9:16 rendition for mobile viewers, so there is no separate vertical URL to monitor — the layout has a single Twitch landscape pane only.
-- **YouTube dual format** uses a main key plus a separate **vertical stream key**, and publishes **two public video IDs**: the 16:9 main video and a companion 9:16 vertical video. StreamWall resolves the current IDs from the channel's public `/live` and `/streams` pages on launch and every three minutes, so a new broadcast is picked up automatically — no URL copying needed. The Feed URL fields are only a fallback when discovery is unavailable. Never put stream keys in StreamWall. If Studio shows **No data** while OBS reports two live connections, the keys in OBS and Studio have diverged — refresh the keys in Studio and update the encoder.
+- **YouTube dual format** uses a main key plus a separate **vertical stream key**. The 16:9 main broadcast is auto-discovered from the channel's public `/live` page on launch and every 60 seconds (`ytInitialPlayerResponse.videoDetails` with `isLiveContent`), so restarts are followed automatically. The companion 9:16 vertical broadcast is unlisted and does not appear in any public channel feed, so its `youtubePortraitOverride` must be set from the direct link (right-click the live vertical window → **Copy embed code**). Never put stream keys in StreamWall. If Studio shows **No data** while OBS reports two live connections, the keys in OBS and Studio have diverged — refresh the keys in Studio and update the encoder.
 
 ### Stream diagnosis
 

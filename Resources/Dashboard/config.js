@@ -7,7 +7,7 @@ window.StreamWallDefaults = Object.freeze({
   // YouTube's vertical stream key publishes a separate 9:16 video, so each
   // pane has its own public video ID.
   youtubeLandscapeOverride: "https://www.youtube.com/embed/Zzp0RwvOWDg",
-  youtubePortraitOverride: "https://www.youtube.com/embed/kgclJtT-Kj8",
+  youtubePortraitOverride: "https://www.youtube.com/embed/a0W-InKxGys",
   muted: true,
   theme: "system"
 });

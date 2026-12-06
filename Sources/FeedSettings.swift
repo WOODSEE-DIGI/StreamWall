@@ -1,7 +1,8 @@
 import Foundation
 
 let defaultYouTubeLandscapeEmbedURL = "https://www.youtube.com/embed/Zzp0RwvOWDg"
-let defaultYouTubeVerticalEmbedURL = "https://www.youtube.com/embed/kgclJtT-Kj8"
+let defaultYouTubeVerticalEmbedURL = "https://www.youtube.com/embed/a0W-InKxGys"
+let previousYouTubeVerticalEmbedURL = "https://www.youtube.com/embed/kgclJtT-Kj8"
 
 /// The three monitor panes, in the arrangement shown in the mock-up:
 /// Twitch landscape over YouTube landscape on the left, YouTube vertical on the right.
