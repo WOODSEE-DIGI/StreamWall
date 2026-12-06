@@ -30,7 +30,7 @@ struct DashboardView: View {
                     if let rect = paneRects["twitch-landscape"] {
                         // Keep a hairline inside the dashboard frame so the
                         // native WebView never covers its border.
-                        let inset: CGFloat = 8
+                        let inset: CGFloat = 2
                         TwitchPane(
                             url: twitchPaneURL(override: store.settings.twitchLandscapeOverride),
                             reloadToken: twitchReload["twitch-landscape"] ?? 0
