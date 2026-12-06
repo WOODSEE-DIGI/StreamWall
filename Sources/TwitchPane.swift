@@ -13,7 +13,7 @@ struct TwitchPane: NSViewRepresentable {
         Coordinator()
     }
 
-    func makeNSView(context: Context) -> WKWebView {
+    func makeNSView(context: Context) -> NSView {
         let configuration = WKWebViewConfiguration()
         configuration.defaultWebpagePreferences.allowsContentJavaScript = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
@@ -22,15 +22,28 @@ struct TwitchPane: NSViewRepresentable {
         webView.autoresizingMask = [.width, .height]
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
+
+        // Host view clips the player to the pane reported by the dashboard.
+        let host = NSView()
+        host.wantsLayer = true
+        host.layer?.masksToBounds = true
+        host.layer?.backgroundColor = NSColor.black.cgColor
+        webView.frame = host.bounds
+        host.addSubview(webView)
+
+        context.coordinator.webView = webView
         context.coordinator.load(url, in: webView)
-        return webView
+        return host
     }
 
-    func updateNSView(_ webView: WKWebView, context: Context) {
+    func updateNSView(_ host: NSView, context: Context) {
+        guard let webView = context.coordinator.webView else { return }
+        webView.frame = host.bounds
         context.coordinator.update(url: url, reloadToken: reloadToken, in: webView)
     }
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+        fileprivate var webView: WKWebView?
         private var loadedURL: URL?
         private var lastReloadToken = 0
 

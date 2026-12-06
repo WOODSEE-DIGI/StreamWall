@@ -49,8 +49,20 @@
     return `https://player.twitch.tv/?${params.toString()}`;
   }
 
+  // youtu.be and watch?v= links are not embeddable; convert them to /embed/<id>.
+  function normalizeYouTubeURL(raw) {
+    const value = (raw || "").trim();
+    if (!value) return "";
+    let match = value.match(/^https?:\/\/(?:www\.)?youtu\.be\/([A-Za-z0-9_-]{11})/);
+    if (match) return `https://www.youtube.com/embed/${match[1]}`;
+    match = value.match(/[?&]v=([A-Za-z0-9_-]{11})/);
+    if (match) return `https://www.youtube.com/embed/${match[1]}`;
+    return value;
+  }
+
   function youtubeURL(channelID, override) {
-    if (override) return override;
+    const normalized = normalizeYouTubeURL(override);
+    if (normalized) return normalized;
     const params = new URLSearchParams({
       channel: channelID,
       autoplay: "1",
