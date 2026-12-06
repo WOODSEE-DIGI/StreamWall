@@ -10,13 +10,17 @@ struct FeedSettingsTests {
         #expect(settings.youtubeChannelID == "UCFji-npjTficSNg6BeqAM-g")
         #expect(settings.muted)
         #expect(settings.autoPlaceOnPortraitDisplay)
+        #expect(settings.youtubeLandscapeOverride == "https://www.youtube.com/embed/Zzp0RwvOWDg")
+        #expect(settings.youtubePortraitOverride == settings.youtubeLandscapeOverride)
     }
 
     @Test("Overrides are looked up per pane") func overrides() {
         var settings = FeedSettings()
         settings.twitchLandscapeOverride = "https://player.twitch.tv/?channel=woodseeart&parent=localhost"
+        settings.youtubePortraitOverride = "https://www.youtube.com/embed/custom"
         #expect(settings.override(for: .twitchLandscape) == settings.twitchLandscapeOverride)
-        #expect(settings.override(for: .youtubeLandscape).isEmpty)
+        #expect(settings.override(for: .youtubeLandscape) == settings.youtubeLandscapeOverride)
+        #expect(settings.override(for: .youtubePortrait) == "https://www.youtube.com/embed/custom")
         #expect(FeedID.allCases.count == 3)
     }
 

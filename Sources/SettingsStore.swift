@@ -14,7 +14,16 @@ final class SettingsStore {
         self.userDefaults = userDefaults
         if let data = userDefaults.data(forKey: Self.storageKey),
            let decoded = try? JSONDecoder().decode(FeedSettings.self, from: data) {
-            self.settings = decoded
+            var migrated = decoded
+            // Older installs stored empty YouTube overrides, which shadowed the
+            // default video ID. Fill those from the single-broadcast default.
+            if migrated.youtubeLandscapeOverride.isEmpty {
+                migrated.youtubeLandscapeOverride = defaultYouTubeEmbedURL
+            }
+            if migrated.youtubePortraitOverride.isEmpty {
+                migrated.youtubePortraitOverride = defaultYouTubeEmbedURL
+            }
+            self.settings = migrated
         } else {
             self.settings = FeedSettings()
         }
