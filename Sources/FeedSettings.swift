@@ -29,6 +29,7 @@ struct FeedSettings: Codable, Sendable, Equatable {
     var youtubePortraitOverride: String = defaultYouTubeVerticalEmbedURL
 
     var muted: Bool = true
+    var youtubeLiveAvailable: Bool = true
     var theme: DashboardTheme = .system
     var autoPlaceOnPortraitDisplay: Bool = true
 
@@ -51,6 +52,7 @@ struct FeedSettings: Codable, Sendable, Equatable {
         youtubeLandscapeOverride = try container.decodeIfPresent(String.self, forKey: .youtubeLandscapeOverride) ?? defaultYouTubeLandscapeEmbedURL
         youtubePortraitOverride = try container.decodeIfPresent(String.self, forKey: .youtubePortraitOverride) ?? defaultYouTubeVerticalEmbedURL
         muted = try container.decodeIfPresent(Bool.self, forKey: .muted) ?? true
+        youtubeLiveAvailable = try container.decodeIfPresent(Bool.self, forKey: .youtubeLiveAvailable) ?? true
         theme = try container.decodeIfPresent(DashboardTheme.self, forKey: .theme) ?? .system
         autoPlaceOnPortraitDisplay = try container.decodeIfPresent(Bool.self, forKey: .autoPlaceOnPortraitDisplay) ?? true
     }

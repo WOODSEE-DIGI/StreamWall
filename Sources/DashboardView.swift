@@ -96,11 +96,18 @@ struct DashboardView: View {
             if let vertical = ids.vertical {
                 updated.youtubePortraitOverride = "https://www.youtube.com/embed/\(vertical)"
             }
+            updated.youtubeLiveAvailable = true
             if updated != store.settings {
                 store.settings = updated
             }
         } catch {
-            // Keep the last known URLs if YouTube can't be reached.
+            // No public live broadcast: show NO LIVE instead of replaying an
+            // old video from a stale override.
+            var updated = store.settings
+            updated.youtubeLiveAvailable = false
+            if updated != store.settings {
+                store.settings = updated
+            }
         }
     }
 

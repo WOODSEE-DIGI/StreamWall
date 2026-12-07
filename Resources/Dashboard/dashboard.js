@@ -155,6 +155,14 @@
 
   function setupYouTube() {
     const youtubeFeeds = feeds.filter((feed) => feed.platform === "youtube");
+    if (config.youtubeLiveAvailable === false) {
+      youtubeFeeds.forEach((feed) => {
+        const mount = document.getElementById(`player-${feed.id}`);
+        if (mount) mount.textContent = "";
+        setStatus(feed.id, "NO LIVE", "offline");
+      });
+      return;
+    }
     youtubeFeeds.forEach(mountIframe);
 
     window.onYouTubeIframeAPIReady = () => {
@@ -229,6 +237,10 @@
             if (mount) {
               mount.textContent = "";
               if (feed.platform === "youtube") {
+                if (config.youtubeLiveAvailable === false) {
+                  setStatus(feed.id, "NO LIVE", "offline");
+                  break;
+                }
                 mountIframe(feed);
                 if (window.YT && window.YT.Player) attachYouTube(feed);
               }

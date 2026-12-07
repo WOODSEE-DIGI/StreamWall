@@ -10,5 +10,6 @@ window.StreamWallDefaults = Object.freeze({
   youtubeLandscapeOverride: "https://www.youtube.com/embed/Zzp0RwvOWDg",
   youtubePortraitOverride: "https://www.youtube.com/embed/a0W-InKxGys",
   muted: true,
+  youtubeLiveAvailable: true,
   theme: "system"
 });

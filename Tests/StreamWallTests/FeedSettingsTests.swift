@@ -10,6 +10,7 @@ struct FeedSettingsTests {
         #expect(settings.youtubeChannelID == "UCFji-npjTficSNg6BeqAM-g")
         #expect(settings.youtubeChannelHandle == "Swift-Maestro")
         #expect(settings.muted)
+        #expect(settings.youtubeLiveAvailable)
         #expect(settings.autoPlaceOnPortraitDisplay)
         #expect(settings.theme == .system)
         #expect(settings.youtubeLandscapeOverride == "https://www.youtube.com/embed/Zzp0RwvOWDg")
