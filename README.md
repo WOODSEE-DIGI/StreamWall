@@ -9,6 +9,10 @@ A three-pane live monitor for the BenQ240 portrait side monitor:
 
 The app is a small SwiftUI shell around a shared HTML dashboard (`Resources/Dashboard`). The dashboard uses the official Twitch and YouTube player embeds, so no stream keys or API tokens are stored in the app.
 
+## Download
+
+A signed disk image is included in the repository: [`Releases/StreamWall-1.0.0.dmg`](Releases/StreamWall-1.0.0.dmg). Download it, open it, and drag `StreamWall.app` to Applications. It is Developer ID signed with Hardened Runtime but not notarized; if macOS quarantines it after transfer, run `xattr -d com.apple.quarantine /Applications/StreamWall.app`.
+
 ## Build
 
 ```bash
