@@ -23,7 +23,7 @@ YouTube Studio before the encoder connects (the key names only — no key values
 
 ![YouTube Studio awaiting encoder](Screenshots/Screenshot%202026-12-07%20at%202.32.35%E2%80%AFpm.png)
 
-Obtaining the embed URL from the live window:
+**Enable the vertical encoder in YouTube Studio before you start streaming.** Once the stream is running, right-click **both** live windows — the landscape one and the vertical one — and choose **Copy embed code** to obtain the two Feed URLs:
 
 ![Copy embed code from the live window](Screenshots/Screenshot%202026-12-07%20at%202.36.30%E2%80%AFpm.png)
 
@@ -78,7 +78,7 @@ Use **Settings… → Behaviour → Appearance** to choose **System**, **Light**
 ### Vertical feeds
 
 - **Twitch Dual Format** is one broadcast and one stream key. When Twitch receives the landscape feed it also pushes the 9:16 rendition for mobile viewers, so there is no separate vertical URL to monitor — the layout has a single Twitch landscape pane only.
-- **YouTube dual format** uses a main key plus a separate **vertical stream key**. The 16:9 main broadcast is auto-discovered from the channel's public `/live` page on launch and every 60 seconds (`ytInitialPlayerResponse.videoDetails` with `isLiveContent`), so restarts are followed automatically. The companion 9:16 vertical broadcast is unlisted and does not appear in any public channel feed, so its `youtubePortraitOverride` must be set from the direct link (right-click the live vertical window → **Copy embed code**). Never put stream keys in StreamWall. If Studio shows **No data** while OBS reports two live connections, the keys in OBS and Studio have diverged — refresh the keys in Studio and update the encoder.
+- **YouTube dual format** uses a main key plus a separate **vertical stream key**. The 16:9 main broadcast is auto-discovered from the channel's public `/live` page on launch and every 60 seconds (`ytInitialPlayerResponse.videoDetails` with `isLiveContent`), so restarts are followed automatically. The companion 9:16 vertical broadcast only exists if the **vertical encoder is enabled in YouTube Studio before streaming starts**, and it is unlisted so it never appears in a public channel feed. Once the stream is running, right-click **both** live windows (landscape and vertical) and choose **Copy embed code**; put the landscape URL in `youtubeLandscapeOverride` and the vertical URL in `youtubePortraitOverride`. Never put stream keys in StreamWall. If Studio shows **No data** while OBS reports two live connections, the keys in OBS and Studio have diverged — refresh the keys in Studio and update the encoder.
 
 ### Stream diagnosis
 
