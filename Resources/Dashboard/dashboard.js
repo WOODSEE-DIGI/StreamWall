@@ -64,11 +64,8 @@
     return value;
   }
 
-  function youtubeURL(channelID, override) {
-    const normalized = normalizeYouTubeURL(override);
-    if (normalized) return normalized;
+  function youtubePlaybackParams(includeChannel) {
     const params = new URLSearchParams({
-      channel: channelID,
       autoplay: "1",
       mute: config.muted ? "1" : "0",
       playsinline: "1",
@@ -77,7 +74,17 @@
       rel: "0",
       modestbranding: "1"
     });
-    return `https://www.youtube.com/embed/live_stream?${params.toString()}`;
+    if (includeChannel) params.set("channel", config.youtubeChannelID);
+    return params;
+  }
+
+  function youtubeURL(channelID, override) {
+    const normalized = normalizeYouTubeURL(override);
+    if (normalized) {
+      // Never add a channel query to a specific /embed/<videoId> URL.
+      return `${normalized}${normalized.includes("?") ? "&" : "?"}${youtubePlaybackParams(false).toString()}`;
+    }
+    return `https://www.youtube.com/embed/live_stream?${youtubePlaybackParams(true).toString()}`;
   }
 
   function loadScript(src) {
@@ -161,6 +168,11 @@
     try {
       new YT.Player(`iframe-${feed.id}`, {
         events: {
+          onReady: (event) => {
+            // URL parameters are not always honoured by embedded players.
+            if (config.muted) event.target.mute();
+            else event.target.unMute();
+          },
           onStateChange: (event) => {
             if (event.data === 1 || event.data === 3) setStatus(feed.id, "LIVE", "live");
             else if (event.data === 0) setStatus(feed.id, "ENDED", "offline");
