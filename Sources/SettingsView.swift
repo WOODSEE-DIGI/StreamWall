@@ -2,6 +2,8 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(SettingsStore.self) private var store
+    @State private var clientSecret: String = ""
+    @State private var authMessage: String = ""
 
     var body: some View {
         @Bindable var store = store
@@ -24,6 +26,38 @@ struct SettingsView: View {
                         .frame(minWidth: 240)
                 }
                 Text("Twitch Dual Format uses one broadcast: the 9:16 rendition is chosen for mobile viewers, so the landscape monitor is the only Twitch pane needed.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section("YouTube sign-in") {
+                LabeledContent("OAuth client ID") {
+                    TextField("xxxx.apps.googleusercontent.com", text: $store.settings.youtubeOAuthClientID)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(minWidth: 300)
+                }
+                LabeledContent("Client secret") {
+                    SecureField("Stored in Keychain only", text: $clientSecret)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(minWidth: 300)
+                }
+                Button(YouTubeOAuth.shared.isSignedIn ? "Sign in again" : "Sign in to YouTube") {
+                    Task {
+                        do {
+                            try await YouTubeOAuth.shared.signIn(
+                                clientID: store.settings.youtubeOAuthClientID,
+                                clientSecret: clientSecret.isEmpty ? nil : clientSecret
+                            )
+                            authMessage = "Signed in. Live broadcast IDs will now update automatically."
+                        } catch {
+                            authMessage = error.localizedDescription
+                        }
+                    }
+                }
+                if !authMessage.isEmpty {
+                    Text(authMessage).font(.caption).foregroundStyle(.secondary)
+                }
+                Text("One-time setup: create a Google OAuth client (Desktop app) with the youtube.readonly scope, add streamwall://oauth as an authorised redirect URI, then paste its client ID here. The secret and tokens stay in the Keychain. Sign-in opens in a browser pop-out and reuses your Chrome session.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -55,6 +89,7 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .frame(width: 560, height: 540)
+        .onAppear { clientSecret = KeychainStore.read(YouTubeOAuth.clientSecretKey) ?? "" }
     }
 
     private func feedOverride(title: String, text: Binding<String>) -> some View {

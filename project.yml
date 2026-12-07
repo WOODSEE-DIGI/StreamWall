@@ -36,6 +36,10 @@ targets:
         CFBundleName: StreamWall
         CFBundleDisplayName: StreamWall
         CFBundleIconFile: AppIcon.icns
+        CFBundleURLTypes:
+          - CFBundleURLName: com.woodseedigi.streamwall
+            CFBundleURLSchemes:
+              - streamwall
         LSMinimumSystemVersion: "14.0"
         NSHighResolutionCapable: YES
         NSSupportsAutomaticTermination: NO

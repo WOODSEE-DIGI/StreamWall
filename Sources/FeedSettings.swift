@@ -23,6 +23,7 @@ struct FeedSettings: Codable, Sendable, Equatable {
     var twitchChannel: String = "woodseeart"
     var youtubeChannelID: String = "UCFji-npjTficSNg6BeqAM-g"
     var youtubeChannelHandle: String = "Swift-Maestro"
+    var youtubeOAuthClientID: String = ""
 
     var twitchLandscapeOverride: String = ""
     var youtubeLandscapeOverride: String = defaultYouTubeLandscapeEmbedURL
@@ -48,6 +49,7 @@ struct FeedSettings: Codable, Sendable, Equatable {
         twitchChannel = try container.decodeIfPresent(String.self, forKey: .twitchChannel) ?? "woodseeart"
         youtubeChannelID = try container.decodeIfPresent(String.self, forKey: .youtubeChannelID) ?? "UCFji-npjTficSNg6BeqAM-g"
         youtubeChannelHandle = try container.decodeIfPresent(String.self, forKey: .youtubeChannelHandle) ?? "Swift-Maestro"
+        youtubeOAuthClientID = try container.decodeIfPresent(String.self, forKey: .youtubeOAuthClientID) ?? ""
         twitchLandscapeOverride = try container.decodeIfPresent(String.self, forKey: .twitchLandscapeOverride) ?? ""
         youtubeLandscapeOverride = try container.decodeIfPresent(String.self, forKey: .youtubeLandscapeOverride) ?? defaultYouTubeLandscapeEmbedURL
         youtubePortraitOverride = try container.decodeIfPresent(String.self, forKey: .youtubePortraitOverride) ?? defaultYouTubeVerticalEmbedURL

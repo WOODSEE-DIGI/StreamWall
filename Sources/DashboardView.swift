@@ -89,25 +89,27 @@ struct DashboardView: View {
 
     @MainActor
     private func refreshYouTubeLiveIDs() async {
-        do {
-            let ids = try await YouTubeLiveResolver.resolve(channelID: store.settings.youtubeChannelID)
-            var updated = store.settings
-            updated.youtubeLandscapeOverride = "https://www.youtube.com/embed/\(ids.landscape)"
-            if let vertical = ids.vertical {
-                updated.youtubePortraitOverride = "https://www.youtube.com/embed/\(vertical)"
-            }
-            updated.youtubeLiveAvailable = true
-            if updated != store.settings {
-                store.settings = updated
-            }
-        } catch {
-            // No public live broadcast: show NO LIVE instead of replaying an
-            // old video from a stale override.
-            var updated = store.settings
-            updated.youtubeLiveAvailable = false
-            if updated != store.settings {
-                store.settings = updated
-            }
+        var landscape: String?
+        var vertical: String?
+
+        // Signed-in users get both broadcasts from the YouTube Data API,
+        // including the unlisted vertical companion. Otherwise fall back to
+        // public discovery.
+        if YouTubeOAuth.shared.isSignedIn,
+           let ids = try? await YouTubeOAuth.liveVideoIDs(), !ids.isEmpty {
+            landscape = ids[0]
+            vertical = ids.count > 1 ? ids[1] : nil
+        } else if let resolved = try? await YouTubeLiveResolver.resolve(channelID: store.settings.youtubeChannelID) {
+            landscape = resolved.landscape
+            vertical = resolved.vertical
+        }
+
+        var updated = store.settings
+        if let landscape { updated.youtubeLandscapeOverride = "https://www.youtube.com/embed/\(landscape)" }
+        if let vertical { updated.youtubePortraitOverride = "https://www.youtube.com/embed/\(vertical)" }
+        updated.youtubeLiveAvailable = landscape != nil
+        if updated != store.settings {
+            store.settings = updated
         }
     }
 
