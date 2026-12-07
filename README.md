@@ -19,6 +19,17 @@ open StreamWall.xcodeproj
 
 Xcode 27+ / Swift 6 language mode, macOS 14+ deployment target. Hardened Runtime is on; the only entitlement is `com.apple.security.network.client` (outbound access to Twitch/YouTube plus the loopback dashboard server).
 
+### Building with your own Apple account
+
+The project does not hardcode a signing team. Supply your own Team ID before generating the project:
+
+```bash
+export STREAMWALL_DEVELOPMENT_TEAM=YOURTEAMID
+xcodegen generate
+```
+
+Then select your team under **Signing & Capabilities** in Xcode if prompted. The channel, Twitch name, YouTube handle/ID and feed URLs in Settings are examples — replace them with your own. No stream keys or API tokens belong in this repository.
+
 ## Run
 
 1. Build and run the `StreamWall` scheme.

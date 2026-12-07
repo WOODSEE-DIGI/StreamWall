@@ -8,6 +8,7 @@ struct FeedSettingsTests {
         let settings = FeedSettings()
         #expect(settings.twitchChannel == "woodseeart")
         #expect(settings.youtubeChannelID == "UCFji-npjTficSNg6BeqAM-g")
+        #expect(settings.youtubeChannelHandle == "Swift-Maestro")
         #expect(settings.muted)
         #expect(settings.autoPlaceOnPortraitDisplay)
         #expect(settings.theme == .system)

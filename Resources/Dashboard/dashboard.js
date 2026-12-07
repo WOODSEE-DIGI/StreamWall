@@ -30,14 +30,14 @@
       id: "youtube-landscape",
       platform: "youtube",
       overrideKey: "youtubeLandscapeOverride",
-      pageURL: "https://www.youtube.com/@Swift-Maestro/streams",
+      pageURL: `https://www.youtube.com/@${config.youtubeChannelHandle}/streams`,
       embedURL: youtubeURL(config.youtubeChannelID, config.youtubeLandscapeOverride)
     },
     {
       id: "youtube-portrait",
       platform: "youtube",
       overrideKey: "youtubePortraitOverride",
-      pageURL: "https://www.youtube.com/@Swift-Maestro/streams",
+      pageURL: `https://www.youtube.com/@${config.youtubeChannelHandle}/streams`,
       embedURL: youtubeURL(config.youtubeChannelID, config.youtubePortraitOverride)
     }
   ];

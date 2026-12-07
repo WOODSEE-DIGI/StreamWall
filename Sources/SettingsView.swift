@@ -18,6 +18,11 @@ struct SettingsView: View {
                         .textFieldStyle(.roundedBorder)
                         .frame(minWidth: 240)
                 }
+                LabeledContent("YouTube handle") {
+                    TextField("channel-handle", text: $store.settings.youtubeChannelHandle)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(minWidth: 240)
+                }
                 Text("Twitch Dual Format uses one broadcast: the 9:16 rendition is chosen for mobile viewers, so the landscape monitor is the only Twitch pane needed.")
                     .font(.caption)
                     .foregroundStyle(.secondary)

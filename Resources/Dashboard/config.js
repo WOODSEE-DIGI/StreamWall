@@ -3,6 +3,7 @@
 window.StreamWallDefaults = Object.freeze({
   twitchChannel: "woodseeart",
   youtubeChannelID: "UCFji-npjTficSNg6BeqAM-g",
+  youtubeChannelHandle: "Swift-Maestro",
   twitchLandscapeOverride: "",
   // YouTube's vertical stream key publishes a separate 9:16 video, so each
   // pane has its own public video ID.
