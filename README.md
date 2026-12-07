@@ -35,11 +35,7 @@ The dashboard in dark mode:
 
 ![StreamWall dashboard in dark mode](Screenshots/Screenshot%202026-12-07%20at%202.38.35%E2%80%AFpm%20%283%29.png)
 
-YouTube Studio analytics while live:
-
-![YouTube Studio live analytics](Screenshots/Screenshot%202026-12-07%20at%202.39.40%E2%80%AFpm.png)
-
-The dashboard alongside the Twitch stream manager:
+Designed for half height of portrait monitors:
 
 ![Dashboard and Twitch stream manager](Screenshots/Screenshot%202026-12-07%20at%202.42.10%E2%80%AFpm%20%283%29.png)
 
