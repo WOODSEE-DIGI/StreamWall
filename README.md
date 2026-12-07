@@ -13,6 +13,36 @@ The app is a small SwiftUI shell around a shared HTML dashboard (`Resources/Dash
 
 A signed disk image is included in the repository: [`Releases/StreamWall-1.0.0.dmg`](Releases/StreamWall-1.0.0.dmg). Download it, open it, and drag `StreamWall.app` to Applications. It is Developer ID signed with Hardened Runtime but not notarized; if macOS quarantines it after transfer, run `xattr -d com.apple.quarantine /Applications/StreamWall.app`.
 
+## Screenshots
+
+Settings and channel configuration:
+
+![StreamWall settings](Screenshots/Screenshot%202026-12-07%20at%202.29.46%E2%80%AFpm.png)
+
+YouTube Studio before the encoder connects (the key names only — no key values are shown):
+
+![YouTube Studio awaiting encoder](Screenshots/Screenshot%202026-12-07%20at%202.32.35%E2%80%AFpm.png)
+
+Obtaining the embed URL from the live window:
+
+![Copy embed code from the live window](Screenshots/Screenshot%202026-12-07%20at%202.36.30%E2%80%AFpm.png)
+
+The three-pane dashboard in light mode with a live stream:
+
+![StreamWall dashboard in light mode](Screenshots/Screenshot%202026-12-07%20at%202.37.24%E2%80%AFpm.png)
+
+The dashboard in dark mode:
+
+![StreamWall dashboard in dark mode](Screenshots/Screenshot%202026-12-07%20at%202.38.35%E2%80%AFpm%20%283%29.png)
+
+YouTube Studio analytics while live:
+
+![YouTube Studio live analytics](Screenshots/Screenshot%202026-12-07%20at%202.39.40%E2%80%AFpm.png)
+
+The dashboard alongside the Twitch stream manager:
+
+![Dashboard and Twitch stream manager](Screenshots/Screenshot%202026-12-07%20at%202.42.10%E2%80%AFpm%20%283%29.png)
+
 ## Build
 
 ```bash
