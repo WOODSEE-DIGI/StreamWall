@@ -1,6 +1,6 @@
 # StreamWall
 
-A three-pane live monitor for the BenQ240 portrait side monitor:
+A simple live stream viewer for monitoring 3 live stream feeds. Twitch landscape & Youtube in both Landscape & Vertical. Super easy to set up and then you always know what your audience is seeing live.
 
 | | Left column | Right column |
 |---|---|---|
