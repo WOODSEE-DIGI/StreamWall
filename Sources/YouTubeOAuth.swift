@@ -1,6 +1,5 @@
 import AppKit
 import CommonCrypto
-import Darwin
 import Foundation
 import Security
 
@@ -23,16 +22,14 @@ enum YouTubeAuthError: LocalizedError {
     case noAuthorizationCode
     case unauthorized
     case invalidResponse
-    case callbackServerFailed(Error)
 
     var errorDescription: String? {
         switch self {
-        case .cancelled: "YouTube sign-in was cancelled."
+        case .cancelled: "YouTube sign-in was cancelled or timed out."
         case .missingCredentials: "Add a Google OAuth client ID in Settings first."
         case .noAuthorizationCode: "Google did not return an authorization code."
         case .unauthorized: "Sign in to YouTube again."
         case .invalidResponse: "YouTube returned an unexpected response."
-        case .callbackServerFailed(let error): "Could not start the sign-in callback: \(error.localizedDescription)"
         }
     }
 }
@@ -43,8 +40,7 @@ enum YouTubeAuthError: LocalizedError {
 final class YouTubeOAuth {
     static let shared = YouTubeOAuth()
 
-    private static let redirectURI = "http://localhost:8766/oauth"
-    private static let callbackPort: UInt16 = 8766
+    private static let redirectURI = "streamwall://oauth"
     private static let scope = "https://www.googleapis.com/auth/youtube.readonly"
     private static let accessKey = "streamwall.youtube.accessToken"
     private static let refreshKey = "streamwall.youtube.refreshToken"
@@ -59,10 +55,30 @@ final class YouTubeOAuth {
     private var clientID = ""
     private var clientSecret: String?
     private var codeVerifier = ""
+    private var pendingCode: CheckedContinuation<String, Error>?
+    private var callbackOnce = OnceFlag()
 
-    /// Opens the Google consent page explicitly in Chrome (falling back to the
-    /// default browser only if Chrome is unavailable) and captures the code on
-    /// a loopback listener. This reuses the user's signed-in Chrome session.
+    /// Called from StreamWallApp.onOpenURL when Chrome hands the callback back.
+    func handleCallback(_ url: URL) {
+        guard url.scheme == "streamwall" else { return }
+        let code = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+            .queryItems?.first(where: { $0.name == "code" })?.value
+        guard let code else {
+            finish(.failure(YouTubeAuthError.noAuthorizationCode))
+            return
+        }
+        finish(.success(code))
+    }
+
+    private func finish(_ result: Result<String, Error>) {
+        guard callbackOnce.claim(), let continuation = pendingCode else { return }
+        pendingCode = nil
+        continuation.resume(with: result)
+    }
+
+    /// Opens the Google consent page in Chrome (falling back to the default
+    /// browser only if Chrome is unavailable) and waits for the app's
+    /// registered `streamwall://oauth` callback — no localhost server needed.
     func signIn(clientID: String, clientSecret: String?) async throws {
         guard !clientID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw YouTubeAuthError.missingCredentials
@@ -92,11 +108,16 @@ final class YouTubeOAuth {
         ]
         guard let url = components.url else { throw YouTubeAuthError.invalidResponse }
 
-        let codeTask = Task { try await Self.waitForAuthorizationCode() }
-        try await Task.sleep(for: .milliseconds(250))
-        Self.openInChrome(url)
+        callbackOnce = OnceFlag()
+        let code = try await withCheckedThrowingContinuation { continuation in
+            pendingCode = continuation
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(180))
+                finish(.failure(YouTubeAuthError.cancelled))
+            }
+            Self.openInChrome(url)
+        }
 
-        let code = try await codeTask.value
         var form = [
             "code": code,
             "client_id": clientID,
@@ -139,91 +160,6 @@ final class YouTubeOAuth {
         } else {
             NSWorkspace.shared.open(url)
         }
-    }
-
-    private static func waitForAuthorizationCode() async throws -> String {
-        // Chrome may resolve localhost to ::1 before 127.0.0.1, so bind both.
-        let descriptors = [bindCallbackSocket(ipv6: false), bindCallbackSocket(ipv6: true)]
-            .compactMap { $0 }
-        guard !descriptors.isEmpty else {
-            throw YouTubeAuthError.callbackServerFailed(NSError(
-                domain: "StreamWall",
-                code: 1,
-                userInfo: [NSLocalizedDescriptionKey: "Could not bind the localhost callback port."]
-            ))
-        }
-
-        return try await withCheckedThrowingContinuation { continuation in
-            let once = OnceFlag()
-            let finish: @Sendable (Result<String, Error>) -> Void = { result in
-                guard once.claim() else { return }
-                descriptors.forEach { close($0) }
-                continuation.resume(with: result)
-            }
-
-            Task {
-                try? await Task.sleep(for: .seconds(180))
-                finish(.failure(YouTubeAuthError.cancelled))
-            }
-
-            for descriptor in descriptors {
-                DispatchQueue.global().async {
-                    let client = accept(descriptor, nil, nil)
-                    guard client >= 0 else { return }
-                    var buffer = [UInt8](repeating: 0, count: 8192)
-                    let count = recv(client, &buffer, buffer.count, 0)
-                    let request = String(decoding: buffer[..<max(0, count)], as: UTF8.self)
-                    let target = request.split(separator: "\r\n").first?
-                        .split(separator: " ").dropFirst().first
-                    let code = target.flatMap { URLComponents(string: String($0)) }?
-                        .queryItems?.first(where: { $0.name == "code" })?.value
-                    let html = "<html><body style='font-family:system-ui;padding:2rem'><h2>Signed in</h2><p>You can close this window and return to StreamWall.</p></body></html>"
-                    let response = "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: \(html.utf8.count)\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n\(html)"
-                    let responseData = Data(response.utf8)
-                    responseData.withUnsafeBytes { rawBuffer in
-                        _ = send(client, rawBuffer.baseAddress, rawBuffer.count, 0)
-                    }
-                    close(client)
-                    finish(code.map { Result.success($0) } ?? .failure(YouTubeAuthError.noAuthorizationCode))
-                }
-            }
-        }
-    }
-
-    private static func bindCallbackSocket(ipv6: Bool) -> Int32? {
-        let family: Int32 = ipv6 ? AF_INET6 : AF_INET
-        let descriptor = socket(family, SOCK_STREAM, 0)
-        guard descriptor >= 0 else { return nil }
-        var reuse: Int32 = 1
-        setsockopt(descriptor, SOL_SOCKET, SO_REUSEADDR, &reuse, socklen_t(MemoryLayout<Int32>.size))
-
-        let result: Int32
-        if ipv6 {
-            var address = sockaddr_in6()
-            address.sin6_family = sa_family_t(AF_INET6)
-            address.sin6_port = in_port_t(callbackPort).bigEndian
-            address.sin6_addr = in6addr_loopback
-            result = withUnsafePointer(to: &address) { pointer in
-                pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { bound in
-                    bind(descriptor, bound, socklen_t(MemoryLayout<sockaddr_in6>.size))
-                }
-            }
-        } else {
-            var address = sockaddr_in()
-            address.sin_family = sa_family_t(AF_INET)
-            address.sin_port = in_port_t(callbackPort).bigEndian
-            address.sin_addr.s_addr = inet_addr("127.0.0.1")
-            result = withUnsafePointer(to: &address) { pointer in
-                pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { bound in
-                    bind(descriptor, bound, socklen_t(MemoryLayout<sockaddr_in>.size))
-                }
-            }
-        }
-        guard result == 0, listen(descriptor, 4) == 0 else {
-            close(descriptor)
-            return nil
-        }
-        return descriptor
     }
 
     private static func fetchLiveIDs(accessToken: String) async throws -> [String] {
