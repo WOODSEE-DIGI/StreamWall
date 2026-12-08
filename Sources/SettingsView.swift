@@ -57,7 +57,7 @@ struct SettingsView: View {
                 if !authMessage.isEmpty {
                     Text(authMessage).font(.caption).foregroundStyle(.secondary)
                 }
-                Text("One-time setup: create a Google OAuth client (Desktop app) with the youtube.readonly scope, add streamwall://oauth as an authorised redirect URI, then paste its client ID here. The secret and tokens stay in the Keychain. Sign-in opens in a pop-out window in Google Chrome and reuses your signed-in Chrome session.")
+                Text("One-time setup: create a Google OAuth client (Desktop app) with the youtube.readonly scope, create it as a Desktop app — no redirect URI needs to be registered. Paste its client ID and secret here; the secret and tokens stay in the Keychain. Sign-in opens in a pop-out window in Google Chrome and reuses your signed-in Chrome session.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

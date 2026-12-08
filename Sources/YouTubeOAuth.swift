@@ -1,5 +1,6 @@
 import AppKit
 import CommonCrypto
+import Darwin
 import Foundation
 import Security
 
@@ -16,12 +17,94 @@ private final class OnceFlag: @unchecked Sendable {
     }
 }
 
+/// A one-shot loopback HTTP listener. Google's desktop-app flow requires a
+/// loopback redirect URI; the port is chosen by the OS so there is nothing to
+/// register in the Google Cloud console.
+private final class OAuthCallbackServer: @unchecked Sendable {
+    private let once = OnceFlag()
+    private var continuation: CheckedContinuation<String, Error>?
+    private let descriptor: Int32
+    let port: UInt16
+
+    init() throws {
+        let fd = socket(AF_INET, SOCK_STREAM, 0)
+        guard fd >= 0 else {
+            throw YouTubeAuthError.callbackFailed(NSError(
+                domain: "StreamWall", code: 1,
+                userInfo: [NSLocalizedDescriptionKey: "Could not create a loopback socket."]
+            ))
+        }
+        var address = sockaddr_in()
+        address.sin_family = sa_family_t(AF_INET)
+        address.sin_port = 0
+        address.sin_addr.s_addr = inet_addr("127.0.0.1")
+        let bound = withUnsafePointer(to: &address) { pointer in
+            pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { boundPointer in
+                bind(fd, boundPointer, socklen_t(MemoryLayout<sockaddr_in>.size))
+            }
+        }
+        guard bound == 0, listen(fd, 1) == 0 else {
+            close(fd)
+            throw YouTubeAuthError.callbackFailed(NSError(
+                domain: "StreamWall", code: 2,
+                userInfo: [NSLocalizedDescriptionKey: "Could not bind the loopback callback."]
+            ))
+        }
+        var actual = address
+        var length = socklen_t(MemoryLayout<sockaddr_in>.size)
+        _ = withUnsafeMutablePointer(to: &actual) { pointer in
+            pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { boundPointer in
+                getsockname(fd, boundPointer, &length)
+            }
+        }
+        descriptor = fd
+        port = UInt16(bigEndian: actual.sin_port)
+    }
+
+    func waitForCode() async throws -> String {
+        try await withCheckedThrowingContinuation { continuation in
+            self.continuation = continuation
+            Task {
+                try? await Task.sleep(for: .seconds(180))
+                finish(.failure(YouTubeAuthError.cancelled))
+            }
+            DispatchQueue.global().async { [self] in
+                let client = accept(descriptor, nil, nil)
+                guard client >= 0 else { return }
+                var buffer = [UInt8](repeating: 0, count: 8192)
+                let count = recv(client, &buffer, buffer.count, 0)
+                let request = String(decoding: buffer[..<max(0, count)], as: UTF8.self)
+                let target = request.split(separator: "\r\n").first?
+                    .split(separator: " ").dropFirst().first
+                let code = target.flatMap { URLComponents(string: String($0)) }?
+                    .queryItems?.first(where: { $0.name == "code" })?.value
+                let html = "<html><body style='font-family:system-ui;padding:2rem'><h2>Signed in</h2><p>You can close this window and return to StreamWall.</p></body></html>"
+                let response = "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: \(html.utf8.count)\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n\(html)"
+                let data = Data(response.utf8)
+                data.withUnsafeBytes { raw in
+                    _ = send(client, raw.baseAddress, raw.count, 0)
+                }
+                close(client)
+                finish(code.map { Result.success($0) } ?? .failure(YouTubeAuthError.noAuthorizationCode))
+            }
+        }
+    }
+
+    private func finish(_ result: Result<String, Error>) {
+        guard once.claim(), let continuation else { return }
+        self.continuation = nil
+        close(descriptor)
+        continuation.resume(with: result)
+    }
+}
+
 enum YouTubeAuthError: LocalizedError {
     case cancelled
     case missingCredentials
     case noAuthorizationCode
     case unauthorized
     case invalidResponse
+    case callbackFailed(Error)
 
     var errorDescription: String? {
         switch self {
@@ -30,6 +113,7 @@ enum YouTubeAuthError: LocalizedError {
         case .noAuthorizationCode: "Google did not return an authorization code."
         case .unauthorized: "Sign in to YouTube again."
         case .invalidResponse: "YouTube returned an unexpected response."
+        case .callbackFailed(let error): "Could not start the sign-in callback: \(error.localizedDescription)"
         }
     }
 }
@@ -40,45 +124,23 @@ enum YouTubeAuthError: LocalizedError {
 final class YouTubeOAuth {
     static let shared = YouTubeOAuth()
 
-    private static let redirectURI = "streamwall://oauth"
     private static let scope = "https://www.googleapis.com/auth/youtube.readonly"
     private static let accessKey = "streamwall.youtube.accessToken"
     private static let refreshKey = "streamwall.youtube.refreshToken"
     private static let secretKey = "streamwall.youtube.clientSecret"
     private static let clientIDKey = "streamwall.youtube.clientID"
-    private static let expiryKey = "streamwall.youtube.tokenExpiry"
 
     static var clientSecretKey: String { secretKey }
-
-    var isSignedIn: Bool { KeychainStore.read(Self.accessKey) != nil }
 
     private var clientID = ""
     private var clientSecret: String?
     private var codeVerifier = ""
-    private var pendingCode: CheckedContinuation<String, Error>?
-    private var callbackOnce = OnceFlag()
 
-    /// Called from StreamWallApp.onOpenURL when Chrome hands the callback back.
-    func handleCallback(_ url: URL) {
-        guard url.scheme == "streamwall" else { return }
-        let code = URLComponents(url: url, resolvingAgainstBaseURL: false)?
-            .queryItems?.first(where: { $0.name == "code" })?.value
-        guard let code else {
-            finish(.failure(YouTubeAuthError.noAuthorizationCode))
-            return
-        }
-        finish(.success(code))
-    }
+    var isSignedIn: Bool { KeychainStore.read(Self.accessKey) != nil }
 
-    private func finish(_ result: Result<String, Error>) {
-        guard callbackOnce.claim(), let continuation = pendingCode else { return }
-        pendingCode = nil
-        continuation.resume(with: result)
-    }
-
-    /// Opens the Google consent page in Chrome (falling back to the default
-    /// browser only if Chrome is unavailable) and waits for the app's
-    /// registered `streamwall://oauth` callback — no localhost server needed.
+    /// Opens the Google consent page in Chrome and waits for the code on an
+    /// OS-assigned loopback port. Desktop clients need no registered redirect
+    /// URI in the Google Cloud console.
     func signIn(clientID: String, clientSecret: String?) async throws {
         guard !clientID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw YouTubeAuthError.missingCredentials
@@ -91,13 +153,16 @@ final class YouTubeOAuth {
         } else {
             self.clientSecret = KeychainStore.read(Self.secretKey)
         }
+
+        let server = try OAuthCallbackServer()
+        let redirectURI = "http://127.0.0.1:\(server.port)"
         codeVerifier = Self.randomURLSafe(bytes: 32)
         let challenge = Self.sha256Challenge(codeVerifier)
 
         var components = URLComponents(string: "https://accounts.google.com/o/oauth2/v2/auth")!
         components.queryItems = [
             URLQueryItem(name: "client_id", value: clientID),
-            URLQueryItem(name: "redirect_uri", value: Self.redirectURI),
+            URLQueryItem(name: "redirect_uri", value: redirectURI),
             URLQueryItem(name: "response_type", value: "code"),
             URLQueryItem(name: "scope", value: Self.scope),
             URLQueryItem(name: "code_challenge", value: challenge),
@@ -108,20 +173,14 @@ final class YouTubeOAuth {
         ]
         guard let url = components.url else { throw YouTubeAuthError.invalidResponse }
 
-        callbackOnce = OnceFlag()
-        let code = try await withCheckedThrowingContinuation { continuation in
-            pendingCode = continuation
-            Task { @MainActor in
-                try? await Task.sleep(for: .seconds(180))
-                finish(.failure(YouTubeAuthError.cancelled))
-            }
-            Self.openInChrome(url)
-        }
+        let codeTask = Task { try await server.waitForCode() }
+        Self.openInChrome(url)
+        let code = try await codeTask.value
 
         var form = [
             "code": code,
             "client_id": clientID,
-            "redirect_uri": Self.redirectURI,
+            "redirect_uri": redirectURI,
             "grant_type": "authorization_code",
             "code_verifier": codeVerifier
         ]
@@ -133,12 +192,8 @@ final class YouTubeOAuth {
     func signOut() {
         KeychainStore.delete(Self.accessKey)
         KeychainStore.delete(Self.refreshKey)
-        KeychainStore.delete(Self.expiryKey)
     }
 
-    /// Broadcast IDs (also the public video IDs) currently live for this
-    /// channel. Index 0 is the main feed; index 1, if present, is the companion
-    /// vertical broadcast.
     static func liveVideoIDs() async throws -> [String] {
         guard let accessToken = KeychainStore.read(accessKey) else {
             throw YouTubeAuthError.unauthorized
@@ -211,9 +266,6 @@ final class YouTubeOAuth {
         if let refresh = tokens["refresh_token"] as? String {
             KeychainStore.write(refresh, for: Self.refreshKey)
         }
-        let expiresIn = tokens["expires_in"] as? Double ?? 3600
-        let expiry = Date().addingTimeInterval(expiresIn - 60).timeIntervalSince1970
-        KeychainStore.write(String(expiry), for: Self.expiryKey)
     }
 
     private func postForm(_ urlString: String, form: [String: String]) async throws -> [String: Any] {
