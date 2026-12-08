@@ -1,7 +1,7 @@
 import AppKit
 import CommonCrypto
+import Darwin
 import Foundation
-import Network
 import Security
 
 private final class OnceFlag: @unchecked Sendable {
@@ -14,14 +14,6 @@ private final class OnceFlag: @unchecked Sendable {
         guard !used else { return false }
         used = true
         return true
-    }
-}
-
-private final class ListenerBox: @unchecked Sendable {
-    let listener: NWListener
-
-    init(_ listener: NWListener) {
-        self.listener = listener
     }
 }
 
@@ -150,54 +142,88 @@ final class YouTubeOAuth {
     }
 
     private static func waitForAuthorizationCode() async throws -> String {
-        let parameters = NWParameters.tcp
-        parameters.requiredLocalEndpoint = NWEndpoint.hostPort(
-            host: NWEndpoint.Host("127.0.0.1"),
-            port: NWEndpoint.Port(rawValue: callbackPort)!
-        )
-        let listener: NWListener
-        do {
-            listener = try NWListener(using: parameters)
-        } catch {
-            throw YouTubeAuthError.callbackServerFailed(error)
+        // Chrome may resolve localhost to ::1 before 127.0.0.1, so bind both.
+        let descriptors = [bindCallbackSocket(ipv6: false), bindCallbackSocket(ipv6: true)]
+            .compactMap { $0 }
+        guard !descriptors.isEmpty else {
+            throw YouTubeAuthError.callbackServerFailed(NSError(
+                domain: "StreamWall",
+                code: 1,
+                userInfo: [NSLocalizedDescriptionKey: "Could not bind the localhost callback port."]
+            ))
         }
 
         return try await withCheckedThrowingContinuation { continuation in
             let once = OnceFlag()
-            let box = ListenerBox(listener)
-            let queue = DispatchQueue(label: "com.woodseedigi.streamwall.oauth")
-
             let finish: @Sendable (Result<String, Error>) -> Void = { result in
                 guard once.claim() else { return }
-                box.listener.cancel()
+                descriptors.forEach { close($0) }
                 continuation.resume(with: result)
             }
 
-            listener.stateUpdateHandler = { state in
-                if case .failed(let error) = state {
-                    finish(.failure(YouTubeAuthError.callbackServerFailed(error)))
-                }
+            Task {
+                try? await Task.sleep(for: .seconds(180))
+                finish(.failure(YouTubeAuthError.cancelled))
             }
-            listener.newConnectionHandler = { connection in
-                connection.start(queue: queue)
-                connection.receive(minimumIncompleteLength: 1, maximumLength: 16 * 1024) { content, _, _, _ in
-                    guard let content else { return }
-                    let request = String(decoding: content, as: UTF8.self)
-                    let lines = request.split(separator: "\r\n")
-                    guard let requestLine = lines.first,
-                          let target = requestLine.split(separator: " ").dropFirst().first,
-                          let components = URLComponents(string: String(target)) else { return }
-                    let code = components.queryItems?.first(where: { $0.name == "code" })?.value
+
+            for descriptor in descriptors {
+                DispatchQueue.global().async {
+                    let client = accept(descriptor, nil, nil)
+                    guard client >= 0 else { return }
+                    var buffer = [UInt8](repeating: 0, count: 8192)
+                    let count = recv(client, &buffer, buffer.count, 0)
+                    let request = String(decoding: buffer[..<max(0, count)], as: UTF8.self)
+                    let target = request.split(separator: "\r\n").first?
+                        .split(separator: " ").dropFirst().first
+                    let code = target.flatMap { URLComponents(string: String($0)) }?
+                        .queryItems?.first(where: { $0.name == "code" })?.value
                     let html = "<html><body style='font-family:system-ui;padding:2rem'><h2>Signed in</h2><p>You can close this window and return to StreamWall.</p></body></html>"
                     let response = "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: \(html.utf8.count)\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n\(html)"
-                    connection.send(content: Data(response.utf8), completion: .contentProcessed { _ in
-                        connection.cancel()
-                        finish(code.map { Result.success($0) } ?? .failure(YouTubeAuthError.noAuthorizationCode))
-                    })
+                    let responseData = Data(response.utf8)
+                    responseData.withUnsafeBytes { rawBuffer in
+                        _ = send(client, rawBuffer.baseAddress, rawBuffer.count, 0)
+                    }
+                    close(client)
+                    finish(code.map { Result.success($0) } ?? .failure(YouTubeAuthError.noAuthorizationCode))
                 }
             }
-            listener.start(queue: queue)
         }
+    }
+
+    private static func bindCallbackSocket(ipv6: Bool) -> Int32? {
+        let family: Int32 = ipv6 ? AF_INET6 : AF_INET
+        let descriptor = socket(family, SOCK_STREAM, 0)
+        guard descriptor >= 0 else { return nil }
+        var reuse: Int32 = 1
+        setsockopt(descriptor, SOL_SOCKET, SO_REUSEADDR, &reuse, socklen_t(MemoryLayout<Int32>.size))
+
+        let result: Int32
+        if ipv6 {
+            var address = sockaddr_in6()
+            address.sin6_family = sa_family_t(AF_INET6)
+            address.sin6_port = in_port_t(callbackPort).bigEndian
+            address.sin6_addr = in6addr_loopback
+            result = withUnsafePointer(to: &address) { pointer in
+                pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { bound in
+                    bind(descriptor, bound, socklen_t(MemoryLayout<sockaddr_in6>.size))
+                }
+            }
+        } else {
+            var address = sockaddr_in()
+            address.sin_family = sa_family_t(AF_INET)
+            address.sin_port = in_port_t(callbackPort).bigEndian
+            address.sin_addr.s_addr = inet_addr("127.0.0.1")
+            result = withUnsafePointer(to: &address) { pointer in
+                pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { bound in
+                    bind(descriptor, bound, socklen_t(MemoryLayout<sockaddr_in>.size))
+                }
+            }
+        }
+        guard result == 0, listen(descriptor, 4) == 0 else {
+            close(descriptor)
+            return nil
+        }
+        return descriptor
     }
 
     private static func fetchLiveIDs(accessToken: String) async throws -> [String] {
