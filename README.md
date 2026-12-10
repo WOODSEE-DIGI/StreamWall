@@ -9,6 +9,8 @@ A simple live stream viewer for monitoring 3 live stream feeds. Twitch landscape
 
 The app is a small SwiftUI shell around a shared HTML dashboard (`Resources/Dashboard`). The dashboard uses the official Twitch and YouTube player embeds, so no stream keys or API tokens are stored in the app.
 
+By default StreamWall launches into the **top half of the portrait display** and never covers the whole monitor. Settings ▸ Behaviour lets you switch between top half, bottom half, full screen (opt-in only), or keeping the last window position.
+
 ## Download
 
 A signed disk image is included in the repository: [`Releases/StreamWall-1.0.0.dmg`](Releases/StreamWall-1.0.0.dmg). Download it, open it, and drag `StreamWall.app` to Applications. It is Developer ID signed with Hardened Runtime but not notarized; if macOS quarantines it after transfer, run `xattr -d com.apple.quarantine /Applications/StreamWall.app`.

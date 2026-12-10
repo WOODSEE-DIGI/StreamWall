@@ -18,6 +18,19 @@ enum DashboardTheme: String, Codable, Sendable {
     case dark
 }
 
+/// What StreamWall does with its window on the portrait display when it launches.
+/// Half-screen placements are the default; full screen is kept only as an opt-in.
+enum LaunchPlacement: String, Codable, Sendable {
+    /// Fill the top half of the portrait display (default).
+    case topHalf
+    /// Fill the bottom half of the portrait display.
+    case bottomHalf
+    /// Center on the portrait display and enter macOS full screen.
+    case fullScreen
+    /// Leave the window where macOS restored it.
+    case keepPosition
+}
+
 /// Persistable configuration shared by the native settings UI and the dashboard.
 struct FeedSettings: Codable, Sendable, Equatable {
     var twitchChannel: String = "woodseeart"
@@ -32,7 +45,7 @@ struct FeedSettings: Codable, Sendable, Equatable {
     var muted: Bool = true
     var youtubeLiveAvailable: Bool = true
     var theme: DashboardTheme = .system
-    var autoPlaceOnPortraitDisplay: Bool = true
+    var launchPlacement: LaunchPlacement = .topHalf
 
     func override(for feed: FeedID) -> String {
         switch feed {
@@ -56,7 +69,7 @@ struct FeedSettings: Codable, Sendable, Equatable {
         muted = try container.decodeIfPresent(Bool.self, forKey: .muted) ?? true
         youtubeLiveAvailable = try container.decodeIfPresent(Bool.self, forKey: .youtubeLiveAvailable) ?? true
         theme = try container.decodeIfPresent(DashboardTheme.self, forKey: .theme) ?? .system
-        autoPlaceOnPortraitDisplay = try container.decodeIfPresent(Bool.self, forKey: .autoPlaceOnPortraitDisplay) ?? true
+        launchPlacement = try container.decodeIfPresent(LaunchPlacement.self, forKey: .launchPlacement) ?? .topHalf
     }
 }
 

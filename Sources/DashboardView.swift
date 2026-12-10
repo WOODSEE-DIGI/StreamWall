@@ -152,26 +152,47 @@ struct DashboardView: View {
         return "window.StreamWallConfig = \(json);"
     }
 
+    /// Applies the configured launch placement to the window. Half-screen
+    /// modes keep StreamWall to the top or bottom half of the portrait
+    /// display; full screen is only entered when explicitly chosen.
     @MainActor
     private func placeOnPortraitDisplayIfNeeded(_ window: NSWindow) {
-        guard store.settings.autoPlaceOnPortraitDisplay,
-              !window.styleMask.contains(.fullScreen),
+        guard !window.styleMask.contains(.fullScreen) else { return }
+        let placement = store.settings.launchPlacement
+        guard placement != .keepPosition,
               let portraitScreen = NSScreen.screens.first(where: { $0.frame.height > $0.frame.width }) else {
             return
         }
 
-        let target = NSRect(
-            x: portraitScreen.frame.midX - window.frame.width / 2,
-            y: portraitScreen.frame.midY - window.frame.height / 2,
-            width: window.frame.width,
-            height: window.frame.height
-        )
-        window.setFrame(target, display: true)
+        switch placement {
+        case .topHalf, .bottomHalf:
+            // visibleFrame avoids the menu bar and the Dock when they live
+            // on the portrait display; on this machine it is the full screen.
+            let visible = portraitScreen.visibleFrame
+            let halfHeight = (visible.height / 2).rounded()
+            let originY = placement == .topHalf ? visible.maxY - halfHeight : visible.minY
+            window.setFrame(
+                NSRect(x: visible.minX, y: originY, width: visible.width, height: halfHeight),
+                display: true
+            )
 
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(350))
-            guard !window.styleMask.contains(.fullScreen) else { return }
-            window.toggleFullScreen(nil)
+        case .fullScreen:
+            let target = NSRect(
+                x: portraitScreen.frame.midX - window.frame.width / 2,
+                y: portraitScreen.frame.midY - window.frame.height / 2,
+                width: window.frame.width,
+                height: window.frame.height
+            )
+            window.setFrame(target, display: true)
+
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(350))
+                guard !window.styleMask.contains(.fullScreen) else { return }
+                window.toggleFullScreen(nil)
+            }
+
+        case .keepPosition:
+            break
         }
     }
 }

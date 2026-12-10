@@ -78,7 +78,15 @@ struct SettingsView: View {
                     Text("Dark").tag(DashboardTheme.dark)
                 }
                 Toggle("Start feeds muted", isOn: $store.settings.muted)
-                Toggle("Move to the portrait display and enter Full Screen on launch", isOn: $store.settings.autoPlaceOnPortraitDisplay)
+                Picker("On launch, move to the portrait display:", selection: $store.settings.launchPlacement) {
+                    Text("Top half").tag(LaunchPlacement.topHalf)
+                    Text("Bottom half").tag(LaunchPlacement.bottomHalf)
+                    Text("Full screen").tag(LaunchPlacement.fullScreen)
+                    Text("Keep last window position").tag(LaunchPlacement.keepPosition)
+                }
+                Text("Half-screen is the default so StreamWall never covers the whole portrait monitor. Full screen stays available as an opt-in.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             Section {
