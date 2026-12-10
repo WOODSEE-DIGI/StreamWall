@@ -24,3 +24,6 @@ Packages/
 .env
 *.local
 *.swp
+
+# Tool artifacts
+.playwright-mcp/

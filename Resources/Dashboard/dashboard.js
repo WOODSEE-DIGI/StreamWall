@@ -22,6 +22,7 @@
     {
       id: "twitch-landscape",
       platform: "twitch",
+      channel: config.twitchChannel,
       overrideKey: "twitchLandscapeOverride",
       pageURL: `https://www.twitch.tv/${config.twitchChannel}`,
       embedURL: twitchURL(config.twitchChannel, config.twitchLandscapeOverride)
@@ -121,6 +122,32 @@
     mount.appendChild(iframe);
   }
 
+  // Twitch's rating gate requires a signed-in, first-party session, so the
+  // player itself is the app's native WebView overlay. Live status cannot come
+  // from that embed, but the preview-thumbnail endpoint answers honestly:
+  // while live it serves a JPEG; offline it 302-redirects to a 404 placeholder.
+  // The endpoint is CORS-open, and the unique cache-buster defeats the CDN's
+  // redirect cache (~1h) so every probe reflects the current state.
+  function watchTwitchLive(feed) {
+    const channel = String(feed.channel || "").trim().toLowerCase().replace(/^@/, "");
+    if (!channel) return;
+    const base = `https://static-cdn.jtvnw.net/previews-ttv/live_user_${channel}-320x180.jpg`;
+    const probe = async () => {
+      try {
+        const response = await fetch(`${base}?_=${Date.now()}`, { cache: "no-store" });
+        if (response.ok && !response.url.includes("404_preview")) {
+          setStatus(feed.id, "LIVE", "live");
+        } else {
+          setStatus(feed.id, "OFFLINE", "offline");
+        }
+      } catch (_) {
+        // Network hiccup: keep the last shown state rather than flicker offline.
+      }
+    };
+    probe();
+    window.setInterval(probe, 30000);
+  }
+
   // Twitch's rating gate requires a signed-in, first-party session. The app
   // overlays a native WebView on this mount; here we only report geometry.
   function setupTwitch() {
@@ -128,6 +155,7 @@
       const mount = document.getElementById(`player-${feed.id}`);
       if (mount) mount.textContent = "";
       setStatus(feed.id, "PLAYER", null);
+      watchTwitchLive(feed);
     });
 
     reportPaneRects();
